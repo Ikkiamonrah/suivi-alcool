@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.25";
-const NOTES = "Nouveau menu Conseil : un conseil pour réduire sa consommation et ses bienfaits, renouvelé chaque jour, avec un bouton pour en afficher un autre immédiatement.";
+const CACHE = "suivi-alcool-1.0.26";
+const NOTES = "Statistiques : les légendes des anneaux de répartition affichent la valeur sous chaque libellé, un libellé long comme Cadre professionnel ne chevauche plus la valeur.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

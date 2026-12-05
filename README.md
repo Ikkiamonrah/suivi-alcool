@@ -27,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.26 : légendes des anneaux de répartition sans chevauchement, la valeur s'affiche sous le libellé
 - 1.0.25 : menu Conseil entre Calendrier et IA, conseil renouvelé chaque jour avec bouton de renouvellement immédiat
-- 1.0.24 : liste des contextes refondue (Cadre professionnel, En famille, Entre amis, Fête, Stress), Sans contexte précisé restant le choix par défaut
 
 ## Installation
 
