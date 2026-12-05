@@ -33,6 +33,8 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.13 : statistiques, seuils de repère OMS présentés dans une tuile
+   (carte comparatif) alignée sur les cartes du menu Stats. */
 /* v1.0.12 : graphique cumulé retravaillé : échelle en ordonnée adaptée au
    maximum de la courbe (finer gradation), le seuil de repère n'étire plus
    l'échelle ; la ligne de seuil et la ligne d'objectif ne sont tracées que
@@ -56,7 +58,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.12";
+const APPV = "1.0.13";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
