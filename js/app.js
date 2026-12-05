@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.17 : espacement vertical entre la barre de filtres du journal et les
+   mini-statistiques : la barre en tête de vue porte une marge basse de
+   14 px, elle ne reste plus collée aux statistiques. */
 /* v1.0.16 : correctif du service worker : l'ouverture de l'application
    recharge la page à jour depuis le réseau (détection de navigation par
    request.mode, le test de chemin ne couvrait pas le sous-dossier Pages),
@@ -68,7 +71,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.16";
+const APPV = "1.0.17";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
