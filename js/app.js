@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.23 : le journal range automatiquement les consommations dans
+   l'ordre chronologique ; une consommation non horodatée par
+   l'utilisateur est rangée selon l'horodatage de sa déclaration. */
 /* v1.0.22 : le menu Ajouter adopte l'icône de la collection de vinyles
    (cercle et signe plus) ; les statistiques gagnent un anneau de
    répartition par contexte, à la suite de l'anneau par type. */
@@ -88,7 +91,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.22";
+const APPV = "1.0.23";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -623,7 +626,18 @@ function rendreConso() {
     const limite = isoDate(borne);
     visibles = state.items.filter((it) => it.date >= limite);
   }
-  const items = visibles.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
+  /* v1.0.23 : rangement chronologique automatique. Journées du plus
+     récent au plus ancien ; au sein d'une journée, horaire de
+     consommation décroissant, l'horodatage de la déclaration (champ
+     saisie) faisant foi pour une consommation non horodatée par
+     l'utilisateur ; en dernier recours, ordre de création. */
+  const cleChrono = (it) => it.heure || it.saisie || "";
+  const items = visibles.slice().sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    const ta = cleChrono(a), tb = cleChrono(b);
+    if (ta !== tb) return ta < tb ? 1 : -1;
+    return a.id < b.id ? 1 : -1;
+  });
   if (!items.length) {
     liste.innerHTML = journalPeriode === "tout"
       ? '<div class="vue-vide">Aucune consommation enregistrée.<br />Ajoutez-en une avec le bouton Ajouter.</div>'
