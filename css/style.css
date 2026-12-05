@@ -281,6 +281,45 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .upCard .btn.sec { background: var(--btnsec); color: var(--btnsectx); border: var(--bl); font-weight: 500; }
 .upCard .btn.main { background: linear-gradient(135deg, var(--grad1), var(--grad2)); color: var(--accenttx); font-weight: 600; }
 
+/* ---------- Assistant IA (v1.0.6) ---------- */
+.ia-q { text-align: right; font-size: 12.5px; color: var(--muted); margin: 12px 2px 4px; white-space: pre-wrap; }
+.ia-r { background: var(--card); border: var(--bl); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; margin-bottom: 4px; }
+#ia-sugg { flex-wrap: wrap; }
+#ia-sugg button { white-space: nowrap; }
+#ia-envoyer { flex: none; }
+#ia-msg { margin: 0 0 12px; }
+
+/* ---------- Badges, alerte de seuil, journée déclarée (v1.0.6) ---------- */
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.badge { background: var(--btnsec); color: var(--muted2); border: var(--bl); border-radius: 20px; padding: 3px 11px; font-size: 11.5px; font-weight: 600; }
+.badge.act { background: rgba(139, 92, 246, .16); color: var(--mod); border-color: rgba(139, 92, 246, .45); }
+.alerte { border-radius: 14px; border: var(--bl); background: var(--card); padding: 10px 14px; margin-bottom: 12px; }
+.alerte b { display: block; font-size: 14px; margin-bottom: 2px; }
+.alerte span { font-size: 12.5px; color: var(--muted); }
+.alerte.niv-orange { border-color: #f97316; }
+.alerte.niv-orange b { color: #f97316; }
+.alerte.niv-rouge { border-color: #e5484d; }
+.alerte.niv-rouge b { color: #e5484d; }
+#bloc-jour-sans button { margin-top: 10px; }
+
+/* ---------- Vue annuelle (v1.0.6) ---------- */
+.an-grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+@media (min-width: 640px) { .an-grille { grid-template-columns: repeat(4, 1fr); } }
+.an-mois { background: var(--card); border: var(--bl); border-radius: 12px; padding: 8px; }
+.an-mois b { display: block; font-size: 11px; color: var(--muted2); margin-bottom: 6px; text-align: center; letter-spacing: .2px; }
+.an-cell-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.an-jour { aspect-ratio: 1 / 1; border-radius: 3px; background: var(--input); }
+.an-jour.vid { background: transparent; }
+.an-jour.cal-sans { background: rgba(139, 92, 246, .35); }
+.an-jour.cal-1 { background: rgba(34, 197, 94, .55); }
+.an-jour.cal-2 { background: rgba(234, 179, 8, .55); }
+.an-jour.cal-3 { background: rgba(249, 115, 22, .6); }
+.an-jour.cal-4 { background: rgba(229, 72, 77, .65); }
+
+/* ---------- Toast avec action (v1.0.6) ---------- */
+#toast.action { pointer-events: auto; }
+#toast button { background: var(--btnsec); color: var(--btnsectx); border: var(--bl); border-radius: 8px; padding: 3px 10px; font-size: 12px; margin-left: 10px; }
+
 /* ---------- Toast ---------- */
 #toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 110px;

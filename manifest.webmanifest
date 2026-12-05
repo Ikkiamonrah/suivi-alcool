@@ -30,6 +30,12 @@
       "short_name": "Calendrier",
       "url": "./?vue=calendrier",
       "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Assistant IA",
+      "short_name": "IA",
+      "url": "./?vue=ia",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

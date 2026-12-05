@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.5";
-const NOTES = "Saisie accélérée : présélections de contenances nommées par type (demi, pinte, verre, shot) et bouton Répéter pour dupliquer une consommation du journal en un geste.";
+const CACHE = "suivi-alcool-1.0.6";
+const NOTES = "Assistant IA (Mistral AI ou Gemini), export CSV et calendrier (.ics), bilan hebdomadaire par notification, alerte de seuil proche, journées sans alcool déclarées, badges de jalons, tendance sur quatre semaines et jour le plus fréquent, vue annuelle, prix payé réel, annulation de suppression, seuils personnalisés et premier jour de la semaine paramétrable.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

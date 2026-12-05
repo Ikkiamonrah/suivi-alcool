@@ -31,8 +31,9 @@
       <div class="stats-mini">
         <div><b id="mini-jour">0</b><span>Aujourd'hui</span></div>
         <div><b id="mini-semaine">0</b><span>Cette semaine</span></div>
-        <div><b id="mini-cout">0</b><span>Coût 7 jours</span></div>
+        <div><b id="mini-cout">0</b><span>Coût de la semaine</span></div>
       </div>
+      <div id="alerte-seuil" class="alerte cachee"></div>
       <div class="motivation">
         <div class="mot-bloc">
           <b id="mot-serie">0</b>
@@ -45,6 +46,8 @@
           <em>Semaine glissante</em>
         </div>
       </div>
+      <div class="badges" id="mot-badges"></div>
+      <div id="bloc-jour-sans" class="comparatif cachee"></div>
       <div id="liste-conso"></div>
     </section>
 
@@ -80,12 +83,16 @@
           <label for="f-qte">Quantité (nombre)</label>
           <input type="number" id="f-qte" min="1" max="50" step="1" inputmode="numeric" value="1" />
         </div>
+        <div class="plein">
+          <label for="f-prix">Prix payé (EUR, facultatif)</label>
+          <input type="number" id="f-prix" min="0" max="10000" step="0.1" inputmode="decimal" placeholder="Laisser vide pour le prix moyen" />
+        </div>
         <div class="plein ligne-boutons">
           <button id="btn-valider" class="btn-primaire">Ajouter</button>
           <button id="btn-annuler" class="btn-sec cachee">Annuler</button>
         </div>
       </div>
-      <p class="aide">Une unité d'alcool correspond à 10 g d'alcool pur : environ un demi de bière (25 cl à 5 %), un verre de vin (12 cl à 12 %) ou un shooter (4 cl à 40 %). La contenance, le degré et le nombre de verres sont modifiables.</p>
+      <p class="aide">Une unité d'alcool correspond à 10 g d'alcool pur : environ un demi de bière (25 cl à 5 %), un verre de vin (12 cl à 12 %) ou un shooter (4 cl à 40 %). La contenance, le degré et le nombre de verres sont modifiables. Le prix réellement payé, s'il est renseigné, remplace le prix moyen dans le calcul du coût.</p>
     </section>
 
     <!-- Vue Statistiques -->
@@ -110,7 +117,8 @@
         <div class="obj-barre"><i id="obj-barre"></i></div>
         <div id="obj-texte"></div>
       </div>
-      <p class="aide">Seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme. Au-delà, la consommation devient à risque. Un objectif hebdomadaire personnel peut être fixé dans les Réglages. Ces repères sont indicatifs et ne remplacent pas un avis médical.</p>
+      <div id="bloc-tendance" class="comparatif cachee"></div>
+      <p class="aide">Seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme. Au-delà, la consommation devient à risque. Un objectif hebdomadaire personnel peut être fixé dans les Réglages, ainsi que des seuils personnalisés. Ces repères sont indicatifs et ne remplacent pas un avis médical.</p>
     </section>
 
     <!-- Vue Calendrier (v1.0.1) -->
@@ -121,7 +129,7 @@
         <b id="cal-mois"></b>
         <button id="cal-plus" class="btn-sec" aria-label="Mois suivant">›</button>
       </div>
-      <div class="cal-entetes"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="cal-entetes" id="cal-entetes"></div>
       <div id="cal-grille" class="cal-grille"></div>
       <div class="blocs-stats">
         <div><b id="cal-unites">0</b><span>Unités sur le mois</span></div>
@@ -134,7 +142,26 @@
         <span><i class="cal-3"></i>Au-delà du repère</span>
         <span><i class="cal-4"></i>Nettement au-delà</span>
       </div>
-      <p class="aide">Chaque jour affiche les unités d'alcool consommées. La couleur compare au seuil de repère quotidien du profil : 3 unités pour un homme, 2 pour une femme. Un coche signale un jour sans consommation enregistrée.</p>
+      <div class="cal-titre" style="margin-top:18px">
+        <button id="an-moins" class="btn-sec" aria-label="Année précédente">‹</button>
+        <b id="an-titre"></b>
+        <button id="an-plus" class="btn-sec" aria-label="Année suivante">›</button>
+      </div>
+      <div id="an-grille" class="an-grille"></div>
+      <p class="aide">Chaque jour affiche les unités d'alcool consommées. La couleur compare au seuil de repère quotidien du profil (3 unités pour un homme, 2 pour une femme, ou seuils personnalisés dans les Réglages). Un coche signale un jour sans consommation enregistrée. La vue annuelle résume les douze mois de l'année choisie.</p>
+    </section>
+
+    <!-- Vue Assistant IA (v1.0.6) -->
+    <section class="vue cachee" id="vue-ia">
+      <h2>Assistant IA</h2>
+      <p class="aide" id="ia-msg"></p>
+      <div id="ia-chat"></div>
+      <div class="choix-theme" id="ia-sugg" style="margin-top:10px"></div>
+      <div class="ligne-boutons" style="margin-top:10px">
+        <input type="text" id="ia-input" placeholder="Question sur vos consommations…" style="flex:1;width:auto" />
+        <button id="ia-envoyer" class="btn-primaire">Envoyer</button>
+      </div>
+      <p class="aide">Réponses générées à partir de vos données locales uniquement, sans diagnostic ni avis médical. Le fournisseur et la clé API se règlent dans les Réglages ; la clé reste stockée sur cet appareil.</p>
     </section>
   </main>
 
@@ -144,6 +171,7 @@
     <button data-vue="ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter</span></button>
     <button data-vue="stats" aria-label="Statistiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg><span>Stats</span></button>
     <button data-vue="calendrier" aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendrier</span></button>
+    <button data-vue="ia" aria-label="Assistant IA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span>IA</span></button>
   </nav>
 
   <!-- Fenêtre Réglages (standard commun) -->
@@ -162,9 +190,16 @@
         <select id="profil">
           <option value="homme">Homme (21 unités par semaine)</option>
           <option value="femme">Femme (14 unités par semaine)</option>
+          <option value="perso">Personnalisé (repères ci-dessous)</option>
         </select>
         <label for="objectif">Objectif hebdomadaire (unités max, vide = aucun)</label>
         <input type="number" id="objectif" min="1" max="100" step="1" inputmode="numeric" placeholder="Ex. 10" />
+      </div>
+      <div class="grille-reglages cachee" id="bloc-seuils">
+        <label for="seuil-jour">Seuil quotidien personnalisé (unités)</label>
+        <input type="number" id="seuil-jour" min="0.5" max="50" step="0.5" inputmode="decimal" placeholder="Ex. 2" />
+        <label for="seuil-semaine">Seuil hebdomadaire personnalisé (unités)</label>
+        <input type="number" id="seuil-semaine" min="1" max="200" step="1" inputmode="numeric" placeholder="Ex. 14" />
       </div>
       <div class="grille-reglages" id="prix-moyens">
         <label for="prix-biere">Bière (EUR par litre)</label>
@@ -180,10 +215,38 @@
         <label for="prix-autre">Autre (EUR par litre)</label>
         <input type="number" id="prix-autre" min="0" step="0.1" inputmode="decimal" />
       </div>
-      <p class="aide">Le coût d'une consommation est calculé à partir du prix moyen du litre de son type, ajustable ci-dessus. Exemple : un demi de bière à 12 EUR par litre compte 3,00 EUR.</p>
+      <p class="aide">Le coût d'une consommation est calculé à partir du prix moyen du litre de son type, ajustable ci-dessus. Exemple : un demi de bière à 12 EUR par litre compte 3,00 EUR. Le prix réellement payé, s'il est saisi dans le formulaire, remplace le prix moyen.</p>
+      <label style="margin-top:14px">Semaine et notifications</label>
+      <div class="grille-reglages">
+        <label for="debut-semaine">Premier jour de la semaine</label>
+        <select id="debut-semaine">
+          <option value="lundi">Lundi</option>
+          <option value="dimanche">Dimanche</option>
+        </select>
+      </div>
+      <div class="ligne-boutons coche-auto">
+        <input type="checkbox" id="bilan-auto" checked />
+        <label for="bilan-auto">Bilan hebdomadaire par notification (premier jour de la semaine)</label>
+      </div>
+      <p class="aide">Le bilan récapitule la semaine écoulée à la première ouverture du premier jour de la semaine. Les notifications locales demandent votre autorisation, sollicitée à l'activation de la case.</p>
+      <label style="margin-top:14px">Assistant IA</label>
+      <div class="grille-reglages">
+        <label for="ia-fournisseur">Fournisseur</label>
+        <select id="ia-fournisseur">
+          <option value="mistral">Mistral AI</option>
+          <option value="gemini">Gemini (Google)</option>
+        </select>
+        <label for="ia-cle">Clé API</label>
+        <input type="password" id="ia-cle" placeholder="Clé API" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="ligne-boutons"><button id="btn-ia-tester" class="btn-sec" style="width:100%">Tester la connexion</button></div>
+      <div id="ia-statut" class="aide cachee"></div>
+      <p class="aide">La clé reste stockée uniquement sur cet appareil et n'est utilisée que lors d'une question posée. Les réponses de l'assistant sont générées à partir de vos données locales et ne constituent pas un avis médical.</p>
       <label style="margin-top:14px">Export et import</label>
       <div class="setlist">
         <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des consommations</span></span></button>
+        <button id="btn-export-csv" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg><span class="sr-t"><b>Exporter en CSV</b><span>Tableur des consommations (date, type, unités, coût)</span></span></button>
+        <button id="btn-export-ics" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="sr-t"><b>Exporter en calendrier (.ics)</b><span>Un événement par consommation, pour l'agenda</span></span></button>
         <label class="btn-fichier setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5h16v2"/></svg><span class="sr-t"><b>Importer une sauvegarde</b><span>Restaurer un fichier JSON</span></span><input type="file" id="btn-import" accept=".json,application/json" /></label>
       </div>
       <p class="aide">L'export contient l'application, la version, la date et les données. Le fichier JSON peut être déposé sur Google Drive ou tout autre espace de stockage. L'import remplace les données actuelles après confirmation.</p>
