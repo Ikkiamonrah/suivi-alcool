@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.1";
-const NOTES = "Calendrier mensuel avec visuel des quantités consommées jour par jour (couleurs selon le seuil de repère quotidien) et pied de page standardisé avec le numéro de version.";
+const CACHE = "suivi-alcool-1.0.2";
+const NOTES = "Boutons du bandeau réparés : les vues Journal, Ajouter, Stats et Calendrier répondent de nouveau au toucher et au clic.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

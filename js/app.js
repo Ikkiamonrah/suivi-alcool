@@ -10,9 +10,13 @@
    comme les autres applications du projet) et vue Calendrier : mois par mois,
    quantités consommées visibles jour par jour, couleurs selon le seuil de
    repère quotidien du profil, navigation entre les mois. */
+/* v1.0.2 : boutons du bandeau réparés : l'élément nav porte désormais la
+   classe attendue par le sélecteur .nav button (identique au référentiel
+   Gestion des tâches), les vues Journal, Ajouter, Stats et Calendrier
+   répondent de nouveau au toucher et au clic. */
 
 const APP = "Suivi Alcool";
-const APPV = "1.0.1";
+const APPV = "1.0.2";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
