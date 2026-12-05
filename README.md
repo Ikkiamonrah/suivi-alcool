@@ -9,13 +9,15 @@ Application web de comptabilisation des consommations d'alcool, construite sur l
 - Unité d'alcool (10 g d'alcool pur) calculée automatiquement : unités = cl x degré/100 x 0,789.
 - Coût calculé à partir d'un prix moyen par litre et par type, ajustable dans les Réglages.
 - Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, totaux de la période.
+- Calendrier mensuel : quantités consommées visibles jour par jour, couleurs selon le seuil de repère quotidien du profil, totaux du mois, navigation entre les mois.
 - Comparatif aux seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme ; profil sélectionnable dans les Réglages.
 - Réglages standard du projet : thème sombre/clair/système, export et import JSON, synchronisation GitHub (envoi et récupération, sauvegarde automatique toutes les 5 minutes), indicateur hors ligne, carte de mise à jour.
-- Raccourcis d'application : Nouvelle consommation (`?vue=ajouter`), Statistiques (`?vue=stats`).
+- Pied de page standard du projet : numéro de version en fin de contenu.
+- Raccourcis d'application : Nouvelle consommation (`?vue=ajouter`), Statistiques (`?vue=stats`), Calendrier (`?vue=calendrier`).
 
 ## Structure
 
-- `index.html` : page unique (en-tête, journal, formulaire, statistiques, bandeau, réglages).
+- `index.html` : page unique (en-tête, journal, formulaire, statistiques, calendrier, bandeau, réglages).
 - `css/style.css` : charte graphique commune (thème sombre, accents violets).
 - `js/app.js` : logique (données en `localStorage` clé `suivi-alcool-v1`, rendu, graphiques SVG, GitHub, export/import).
 - `sw.js` : service worker unifié (cache `suivi-alcool-<version>`), notes de version dans `NOTES`.

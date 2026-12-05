@@ -94,12 +94,7 @@ nav button {
 }
 nav button svg { width: 21px; height: 21px; }
 nav button.act { color: var(--mod); }
-footer {
-  text-align: center; color: var(--muted2); font-size: 11px; letter-spacing: .3px;
-  padding: 6px 0 4px; background: var(--navbg);
-  position: fixed; left: 0; right: 0; bottom: 54px; z-index: 24;
-}
-#pied-connexion { display: none; }
+footer { text-align: center; color: var(--muted2); font-size: 11px; letter-spacing: .3px; padding: 6px 0 18px; }
 
 /* ---------- Fenêtres et modales ---------- */
 .modale {
@@ -224,6 +219,33 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .niv-orange b { color: #f97316; }
 .niv-rouge { border-color: #e5484d; }
 .niv-rouge b { color: #e5484d; }
+
+/* ---------- Calendrier (v1.0.1) ---------- */
+.cal-titre { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.cal-titre b { font-size: 14.5px; letter-spacing: .2px; }
+.cal-titre button { padding: 5px 14px; font-size: 16px; border-radius: 10px; }
+.cal-entetes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+.cal-entetes span { text-align: center; font-size: 10.5px; color: var(--muted2); letter-spacing: .2px; }
+.cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-jour { background: var(--card); border: var(--bl); border-radius: 9px; min-height: 48px; padding: 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.cal-jour b { font-size: 11px; color: var(--muted2); font-weight: 600; }
+.cal-jour span { font-size: 11px; font-weight: 650; }
+.cal-jour.cal-creux { background: transparent; border-color: transparent; min-height: 0; }
+.cal-jour.cal-1 { background: rgba(34, 197, 94, .14); border-color: rgba(34, 197, 94, .45); }
+.cal-jour.cal-1 span { color: #22c55e; }
+.cal-jour.cal-2 { background: rgba(234, 179, 8, .13); border-color: rgba(234, 179, 8, .45); }
+.cal-jour.cal-2 span { color: #eab308; }
+.cal-jour.cal-3 { background: rgba(249, 115, 22, .15); border-color: rgba(249, 115, 22, .5); }
+.cal-jour.cal-3 span { color: #f97316; }
+.cal-jour.cal-4 { background: rgba(229, 72, 77, .16); border-color: rgba(229, 72, 77, .55); }
+.cal-jour.cal-4 span { color: #e5484d; }
+.cal-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.cal-legende span { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); }
+.cal-legende i { width: 10px; height: 10px; border-radius: 4px; flex: none; }
+.cal-legende i.cal-1 { background: #22c55e; }
+.cal-legende i.cal-2 { background: #eab308; }
+.cal-legende i.cal-3 { background: #f97316; }
+.cal-legende i.cal-4 { background: #e5484d; }
 
 /* ---------- Carte « Mise à jour effectuée » ---------- */
 .upCard {

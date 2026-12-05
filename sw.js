@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.0";
-const NOTES = "Création de l'application : saisie et correction des consommations, types et contenances, unités d'alcool et coût, suivi hebdomadaire, mensuel et annuel, comparatif aux seuils de repère, synchronisation GitHub et export/import.";
+const CACHE = "suivi-alcool-1.0.1";
+const NOTES = "Calendrier mensuel avec visuel des quantités consommées jour par jour (couleurs selon le seuil de repère quotidien) et pied de page standardisé avec le numéro de version.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

@@ -6,9 +6,13 @@
    types d'alcool et contenances, unités d'alcool et coût, suivi hebdomadaire,
    mensuel et annuel avec graphiques cumulés, comparatif aux seuils de repère,
    synchronisation GitHub et export/import JSON. */
+/* v1.0.1 : pied de page standardisé (numéro de version en fin de contenu,
+   comme les autres applications du projet) et vue Calendrier : mois par mois,
+   quantités consommées visibles jour par jour, couleurs selon le seuil de
+   repère quotidien du profil, navigation entre les mois. */
 
 const APP = "Suivi Alcool";
-const APPV = "1.0.0";
+const APPV = "1.0.1";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -46,6 +50,7 @@ function unitesPour(cl, degre, qte) {
 var state = { items: [], prix: {}, profil: "homme" };
 let vueActive = "conso";
 var editionId = null;
+var moisCal = null;
 let periodeStats = "semaine";
 let metriqueStats = "unites";
 
@@ -264,6 +269,7 @@ function rendreConso() {
 /* ---------- Rendu : statistiques ---------- */
 
 const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 function seriesPeriode(periode) {
   /* Renvoie { labels, jours, cumulUnites, cumulCout } : valeurs cumulées. */
@@ -378,16 +384,66 @@ function rendreStats() {
     "<span>" + niv.texte + "</span>";
 }
 
+/* ---------- Rendu : calendrier ---------- */
+
+/* Niveau d'une journée : 0 rien, 1 sous la moitié du repère quotidien,
+   2 sous le repère, 3 au-delà, 4 nettement au-delà. */
+function niveauJour(unites) {
+  if (unites <= 0) return 0;
+  const seuil = SEUILS[state.profil].jour;
+  const r = unites / seuil;
+  if (r <= 0.5) return 1;
+  if (r <= 1) return 2;
+  if (r <= 1.5) return 3;
+  return 4;
+}
+
+function totauxMois(an, mois) {
+  const p = an + "-" + pad2(mois + 1);
+  return totalItems((it) => String(it.date).slice(0, 7) === p);
+}
+
+function rendreCalendrier() {
+  const auj = new Date();
+  const ref = moisCal || { an: auj.getFullYear(), mois: auj.getMonth() };
+  const nbJours = new Date(ref.an, ref.mois + 1, 0).getDate();
+  const decal = (new Date(ref.an, ref.mois, 1).getDay() + 6) % 7; /* lundi = 0 */
+  document.getElementById("cal-mois").textContent = MOIS_LONGS[ref.mois] + " " + ref.an;
+  let html = "";
+  for (let i = 0; i < decal; i++) html += '<div class="cal-jour cal-creux"></div>';
+  for (let j = 1; j <= nbJours; j++) {
+    const cle = ref.an + "-" + pad2(ref.mois + 1) + "-" + pad2(j);
+    const t = totalItems((it) => it.date === cle);
+    const niv = niveauJour(t.unites);
+    html += '<div class="cal-jour' + (niv > 0 ? " cal-" + niv : "") + '" title="' + dateFr(cle) +
+      (t.unites > 0 ? " : " + fmt1(t.unites) + " unité" + (t.unites >= 2 ? "s" : "") + " · " + fmt2(t.cout) + " €" : "") + '">' +
+      "<b>" + j + "</b>" + (t.unites > 0 ? "<span>" + fmt1(t.unites) + "</span>" : "") + "</div>";
+  }
+  document.getElementById("cal-grille").innerHTML = html;
+  const tot = totauxMois(ref.an, ref.mois);
+  document.getElementById("cal-unites").textContent = fmt1(tot.unites) + " unités";
+  document.getElementById("cal-cout").textContent = fmt2(tot.cout) + " €";
+}
+
+function naviguerMois(delta) {
+  const auj = new Date();
+  const ref = moisCal || { an: auj.getFullYear(), mois: auj.getMonth() };
+  const d = new Date(ref.an, ref.mois + delta, 1);
+  moisCal = { an: d.getFullYear(), mois: d.getMonth() };
+  rendreCalendrier();
+}
+
 /* ---------- Navigation ---------- */
 
 function allerVue(vue) {
   vueActive = vue;
-  for (const v of ["conso", "ajouter", "stats"]) {
+  for (const v of ["conso", "ajouter", "stats", "calendrier"]) {
     document.getElementById("vue-" + v).classList.toggle("cachee", v !== vue);
   }
   for (const b of document.querySelectorAll(".nav button")) b.classList.toggle("act", b.dataset.vue === vue);
   if (vue === "conso") rendreConso();
   if (vue === "stats") rendreStats();
+  if (vue === "calendrier") rendreCalendrier();
 }
 
 /* ---------- Export et import ---------- */
@@ -619,6 +675,9 @@ function brancherEvenements() {
   for (const b of document.querySelectorAll("[data-periode]")) b.onclick = () => { periodeStats = b.dataset.periode; rendreStats(); };
   for (const b of document.querySelectorAll("[data-metrique]")) b.onclick = () => { metriqueStats = b.dataset.metrique; rendreStats(); };
 
+  document.getElementById("cal-moins").onclick = () => naviguerMois(-1);
+  document.getElementById("cal-plus").onclick = () => naviguerMois(1);
+
   document.getElementById("liste-conso").addEventListener("click", (e) => {
     const btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
     if (!btn) return;
@@ -681,13 +740,13 @@ remplirContenances();
 remplirFormulaire(null);
 brancherEvenements();
 majEtatConnexion();
-document.getElementById("pied").innerHTML = APP + " · version " + APPV + '<span id="pied-connexion" style="display:' + (navigator.onLine ? "none" : "inline") + '"> · hors ligne</span>';
+document.getElementById("pied-version").textContent = APP + " · version " + APPV;
 
 /* Vue demandée par l'URL (raccourcis d'application). */
 (function () {
   const p = new URLSearchParams(location.search);
   const vue = p.get("vue");
-  if (vue === "ajouter" || vue === "stats") vueActive = vue;
+  if (vue === "ajouter" || vue === "stats" || vue === "calendrier") vueActive = vue;
 })();
 allerVue(vueActive);
 
