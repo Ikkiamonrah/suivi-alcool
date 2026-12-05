@@ -33,6 +33,8 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.21 : le contexte de consommation gagne le choix Professionnel,
+   au formulaire comme dans les statistiques. */
 /* v1.0.20 : heure de consommation et contexte facultatifs au formulaire
    (affichés dans le bandeau du journal), statistiques par moment de la
    journée et par contexte, et calendrier cliquable : un jour ouvre le
@@ -83,7 +85,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.20";
+const APPV = "1.0.21";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -124,7 +126,7 @@ const PRESETS = {
 
 /* Contextes de consommation (v1.0.20) : étiquette facultative du formulaire,
    pour repérer les situations associées à ses consommations. */
-const CONTEXTES = { repas: "Repas", soiree: "Soirée entre amis", fete: "Fête", stress: "Stress" };
+const CONTEXTES = { repas: "Repas", soiree: "Soirée entre amis", fete: "Fête", stress: "Stress", professionnel: "Professionnel" };
 function libelleContexte(c) { return CONTEXTES[c] || String(c || ""); }
 
 /* Seuils de repère d'alcoolisation (OMS) : unités d'alcool par jour et par
