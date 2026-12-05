@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.9 : statistiques complétées d'un graphique de répartition par type
+   d'alcool (anneau avec légende) sur la période active, en unités ou
+   en euros. */
 /* v1.0.8 : bouton Importer une sauvegarde aligné visuellement sur les autres
    boutons de sauvegarde : rangée de type bouton identique aux trois exports,
    champ fichier masqué déclenché par programmation. */
@@ -44,7 +47,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.8";
+const APPV = "1.0.9";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -63,6 +66,9 @@ const TYPES = [
   { id: "cocktail", nom: "Cocktail", degre: 20, contenances: [10, 15, 20], prix: 60 },
   { id: "autre", nom: "Autre", degre: 10, contenances: [10, 25, 33, 50], prix: 15 },
 ];
+
+/* Palette de la répartition par type (v1.0.9) : une couleur par type, dans l'ordre de TYPES. */
+const COULEURS_REPART = ["#8b5cf6", "#22c55e", "#eab308", "#f97316", "#38bdf8", "#f472b6"];
 
 function typeParId(id) {
   for (const t of TYPES) if (t.id === id) return t;
@@ -710,6 +716,50 @@ function jourPlusFrequent() {
   return { texte: JOURS_SEMAINE[idx] + " (" + max + " consommation" + (max > 1 ? "s" : "") + ")", jour: JOURS_SEMAINE[idx] };
 }
 
+/* Répartition par type (v1.0.9) : anneau et légende sur la période active.
+   Suit la métrique en cours : unités d'alcool ou euros. */
+function repartitionPeriode(periode) {
+  const auj = isoDate(new Date());
+  const filtre = periode === "semaine" ? (d) => d >= debutSemaineIso() && d <= auj
+    : periode === "mois" ? (d) => d.slice(0, 7) === auj.slice(0, 7)
+    : (d) => d.slice(0, 4) === auj.slice(0, 4);
+  const cumul = {};
+  for (const it of state.items) if (filtre(it.date))
+    cumul[it.type] = (cumul[it.type] || 0) + (metriqueStats === "unites" ? unitesItem(it) : coutPour(it));
+  return TYPES.map((t, i) => ({ nom: t.nom, couleur: COULEURS_REPART[i], valeur: cumul[t.id] || 0 }));
+}
+
+function repartitionSvg(parts) {
+  const total = parts.reduce((a, p) => a + p.valeur, 0);
+  const unite = metriqueStats === "unites" ? "unités" : "€";
+  const val = (v) => (metriqueStats === "unites" ? fmtAxe(v) : fmt2(v));
+  const CX = 84, CY = 88, R = 52, C = 2 * Math.PI * R;
+  let s = '<svg viewBox="0 0 340 168" class="graphique" role="img" aria-label="Répartition par type d\'alcool">';
+  s += '<text x="10" y="13" class="rep-titre">Répartition par type</text>';
+  s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="20" />';
+  let offset = 0;
+  for (const p of parts) {
+    if (p.valeur <= 0 || total <= 0) continue;
+    const frac = p.valeur / total;
+    s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="' + p.couleur + '" stroke-width="20" stroke-dasharray="' + (frac * C).toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-offset * C).toFixed(2) + '" transform="rotate(-90 ' + CX + ' ' + CY + ')" />';
+    offset += frac;
+  }
+  s += '<text x="' + CX + '" y="' + (CY - 2) + '" class="rep-total" text-anchor="middle">' + (total > 0 ? val(total) : "0") + '</text>';
+  s += '<text x="' + CX + '" y="' + (CY + 13) + '" class="rep-unite" text-anchor="middle">' + unite + '</text>';
+  let y = 26;
+  for (const p of parts) {
+    if (p.valeur <= 0 || total <= 0) continue;
+    const pct = Math.round((p.valeur / total) * 100);
+    s += '<circle cx="176" cy="' + (y - 4) + '" r="5" fill="' + p.couleur + '" />';
+    s += '<text x="188" y="' + y + '" class="rep-legende">' + p.nom + '</text>';
+    s += '<text x="332" y="' + y + '" class="rep-valeur" text-anchor="end">' + val(p.valeur) + " " + unite + " · " + pct + ' %</text>';
+    y += 25;
+  }
+  if (total <= 0) s += '<text x="176" y="30" class="rep-legende">Aucune consommation sur la période.</text>';
+  s += '</svg>';
+  return s;
+}
+
 function rendreStats() {
   const s = seriesPeriode(periodeStats);
   for (const b of document.querySelectorAll("[data-periode]")) b.classList.toggle("act", b.dataset.periode === periodeStats);
@@ -718,6 +768,8 @@ function rendreStats() {
   const seuil = periodeStats === "semaine" && metriqueStats === "unites" ? seuilActif().semaine : null;
   const objSem = periodeStats === "semaine" && metriqueStats === "unites" && state.objectif > 0 ? state.objectif : null;
   document.getElementById("graph").innerHTML = graphSvg(cumul, s.labels, seuil, metriqueStats === "unites" ? "unités" : "euros", objSem);
+  /* Répartition par type sur la période active (v1.0.9). */
+  document.getElementById("repartition").innerHTML = repartitionSvg(repartitionPeriode(periodeStats));
   const totalUnites = s.cumulUnites[s.cumulUnites.length - 1];
   const totalCout = s.cumulCout[s.cumulCout.length - 1];
   document.getElementById("stats-unites").textContent = fmt1(totalUnites) + " unités";
