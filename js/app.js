@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.26 : les légendes des anneaux de répartition (type et contexte)
+   passent à une colonne : le libellé sur une ligne, la valeur juste
+   dessous, plus aucun chevauchement avec un libellé long comme
+   Cadre professionnel. */
 /* v1.0.25 : nouveau menu Conseil entre Calendrier et IA : un conseil
    pour réduire sa consommation d'alcool ou découvrir un bienfait de
    la réduction, renouvelé chaque jour, avec un bouton pour en afficher
@@ -99,7 +103,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.25";
+const APPV = "1.0.26";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -873,14 +877,16 @@ function repartitionSvg(parts) {
   }
   s += '<text x="' + CX + '" y="' + (CY - 2) + '" class="rep-total" text-anchor="middle">' + (total > 0 ? val(total) : "0") + '</text>';
   s += '<text x="' + CX + '" y="' + (CY + 13) + '" class="rep-unite" text-anchor="middle">' + unite + '</text>';
+  /* v1.0.26 : légende à une colonne, valeur sous le libellé : un
+     libellé long (Cadre professionnel) ne chevauche plus la valeur. */
   let y = 35;
   for (const p of parts) {
     if (p.valeur <= 0 || total <= 0) continue;
     const pct = Math.round((p.valeur / total) * 100);
     s += '<circle cx="176" cy="' + (y - 4) + '" r="5" fill="' + p.couleur + '" />';
     s += '<text x="188" y="' + y + '" class="rep-legende">' + p.nom + '</text>';
-    s += '<text x="332" y="' + y + '" class="rep-valeur" text-anchor="end">' + val(p.valeur) + " " + unite + " · " + pct + ' %</text>';
-    y += 30;
+    s += '<text x="188" y="' + (y + 12) + '" class="rep-valeur">' + val(p.valeur) + " " + unite + " · " + pct + ' %</text>';
+    y += 28;
   }
   if (total <= 0) s += '<text x="176" y="40" class="rep-legende">Aucune consommation sur la période.</text>';
   s += '</svg>';
@@ -916,6 +922,8 @@ function contexteSvg() {
   }
   s += '<text x="' + CX + '" y="' + (CY - 2) + '" class="rep-total" text-anchor="middle">' + (total > 0 ? val(total) : "0") + '</text>';
   s += '<text x="' + CX + '" y="' + (CY + 13) + '" class="rep-unite" text-anchor="middle">' + unite + '</text>';
+  /* v1.0.26 : légende à une colonne, valeur sous le libellé (même
+     correction que l'anneau par type). */
   let y = 35;
   for (const c of Object.keys(CONTEXTES)) {
     const v = cumul[c] || 0;
@@ -923,8 +931,8 @@ function contexteSvg() {
     const pct = Math.round((v / total) * 100);
     s += '<circle cx="176" cy="' + (y - 4) + '" r="5" fill="' + COULEURS_CONTEXTE[c] + '" />';
     s += '<text x="188" y="' + y + '" class="rep-legende">' + libelleContexte(c) + '</text>';
-    s += '<text x="332" y="' + y + '" class="rep-valeur" text-anchor="end">' + val(v) + " " + unite + " · " + pct + ' %</text>';
-    y += 30;
+    s += '<text x="188" y="' + (y + 12) + '" class="rep-valeur">' + val(v) + " " + unite + " · " + pct + ' %</text>';
+    y += 28;
   }
   if (total <= 0) s += '<text x="176" y="40" class="rep-legende">Aucun contexte renseigné sur la période.</text>';
   s += '</svg>';
