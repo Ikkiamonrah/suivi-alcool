@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.24 : la liste des contextes est refondue : Cadre professionnel,
+   En famille, Entre amis, Fête et Stress ; « Sans contexte précisé »
+   reste le choix par défaut, et les consommations anciennes étiquetées
+   Repas restent affichées telles quelles. */
 /* v1.0.23 : le journal range automatiquement les consommations dans
    l'ordre chronologique ; une consommation non horodatée par
    l'utilisateur est rangée selon l'horodatage de sa déclaration. */
@@ -91,7 +95,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.23";
+const APPV = "1.0.24";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -130,14 +134,16 @@ const PRESETS = {
   autre: {},
 };
 
-/* Contextes de consommation (v1.0.20) : étiquette facultative du formulaire,
-   pour repérer les situations associées à ses consommations. */
-const CONTEXTES = { repas: "Repas", soiree: "Soirée entre amis", fete: "Fête", stress: "Stress", professionnel: "Professionnel" };
-function libelleContexte(c) { return CONTEXTES[c] || String(c || ""); }
+/* Contextes de consommation (v1.0.20, liste refondue en v1.0.24) :
+   étiquette facultative du formulaire, pour repérer les situations
+   associées à ses consommations. Les consommations anciennes étiquetées
+   Repas (choix retiré en v1.0.24) restent affichées telles quelles. */
+const CONTEXTES = { professionnel: "Cadre professionnel", famille: "En famille", soiree: "Entre amis", fete: "Fête", stress: "Stress" };
+function libelleContexte(c) { return CONTEXTES[c] || (c === "repas" ? "Repas" : String(c || "")); }
 
 /* Palette des contextes (v1.0.22) : une couleur par contexte, pour
    l'anneau de répartition des statistiques. */
-const COULEURS_CONTEXTE = { repas: "#22c55e", soiree: "#8b5cf6", fete: "#eab308", stress: "#f97316", professionnel: "#38bdf8" };
+const COULEURS_CONTEXTE = { professionnel: "#38bdf8", famille: "#22c55e", soiree: "#8b5cf6", fete: "#eab308", stress: "#f97316" };
 
 /* Seuils de repère d'alcoolisation (OMS) : unités d'alcool par jour et par
    semaine au-delà desquels la consommation devient à risque. */
@@ -885,7 +891,7 @@ function contexteSvg() {
   const cumul = {};
   let total = 0;
   for (const it of state.items) {
-    if (!filtre(it.date) || !it.contexte) continue;
+    if (!filtre(it.date) || !it.contexte || !CONTEXTES[it.contexte]) continue;
     const v = metriqueStats === "unites" ? unitesItem(it) : coutPour(it);
     cumul[it.contexte] = (cumul[it.contexte] || 0) + v;
     total += v;
@@ -985,7 +991,7 @@ function rendreStats() {
     const u = unitesItem(it);
     const m = it.heure ? momentJour(it.heure) : null;
     if (m) { parMoment[m] = (parMoment[m] || 0) + u; totMoment += u; }
-    if (it.contexte) { parContexte[it.contexte] = (parContexte[it.contexte] || 0) + u; totContexte += u; }
+    if (it.contexte && CONTEXTES[it.contexte]) { parContexte[it.contexte] = (parContexte[it.contexte] || 0) + u; totContexte += u; }
   }
   const blocMoments = document.getElementById("bloc-moments");
   if (totMoment > 0) {
