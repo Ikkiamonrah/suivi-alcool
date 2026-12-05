@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.8 : bouton Importer une sauvegarde aligné visuellement sur les autres
+   boutons de sauvegarde : rangée de type bouton identique aux trois exports,
+   champ fichier masqué déclenché par programmation. */
 /* v1.0.7 : correction du bouton Importer une sauvegarde : les boîtes de
    dialogue natives (confirm) ne s'affichent pas dans une application
    installée sur certains appareils, l'import était silencieusement
@@ -41,7 +44,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.7";
+const APPV = "1.0.8";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -1404,6 +1407,8 @@ function brancherEvenements() {
   /* Vue annuelle (v1.0.6). */
   document.getElementById("an-moins").onclick = () => naviguerAnnee(-1);
   document.getElementById("an-plus").onclick = () => naviguerAnnee(1);
+  /* Rangée d'import de type bouton (v1.0.8) : déclenche le champ fichier masqué. */
+  document.getElementById("btn-import-btn").onclick = () => document.getElementById("btn-import").click();
   document.getElementById("btn-import").addEventListener("change", (ev) => {
     const f = ev.target && ev.target.files && ev.target.files[0];
     if (!f) return;
