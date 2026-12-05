@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.22 : le menu Ajouter adopte l'icône de la collection de vinyles
+   (cercle et signe plus) ; les statistiques gagnent un anneau de
+   répartition par contexte, à la suite de l'anneau par type. */
 /* v1.0.21 : le contexte de consommation gagne le choix Professionnel,
    au formulaire comme dans les statistiques. */
 /* v1.0.20 : heure de consommation et contexte facultatifs au formulaire
@@ -85,7 +88,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.21";
+const APPV = "1.0.22";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -128,6 +131,10 @@ const PRESETS = {
    pour repérer les situations associées à ses consommations. */
 const CONTEXTES = { repas: "Repas", soiree: "Soirée entre amis", fete: "Fête", stress: "Stress", professionnel: "Professionnel" };
 function libelleContexte(c) { return CONTEXTES[c] || String(c || ""); }
+
+/* Palette des contextes (v1.0.22) : une couleur par contexte, pour
+   l'anneau de répartition des statistiques. */
+const COULEURS_CONTEXTE = { repas: "#22c55e", soiree: "#8b5cf6", fete: "#eab308", stress: "#f97316", professionnel: "#38bdf8" };
 
 /* Seuils de repère d'alcoolisation (OMS) : unités d'alcool par jour et par
    semaine au-delà desquels la consommation devient à risque. */
@@ -856,6 +863,50 @@ function repartitionSvg(parts) {
   return s;
 }
 
+/* Anneau de répartition par contexte (v1.0.22) : contextes renseignés sur
+   la période active, dans l'ordre de CONTEXTES ; suit la métrique en
+   cours (unités ou euros) ; message dédié si aucun contexte. */
+function contexteSvg() {
+  const filtre = filtreDatesPeriode(periodeStats);
+  const cumul = {};
+  let total = 0;
+  for (const it of state.items) {
+    if (!filtre(it.date) || !it.contexte) continue;
+    const v = metriqueStats === "unites" ? unitesItem(it) : coutPour(it);
+    cumul[it.contexte] = (cumul[it.contexte] || 0) + v;
+    total += v;
+  }
+  const unite = metriqueStats === "unites" ? "unités" : "€";
+  const val = (v) => (metriqueStats === "unites" ? fmtAxe(v) : fmt2(v));
+  const CX = 84, CY = 110, R = 62, C = 2 * Math.PI * R;
+  let s = '<svg viewBox="0 0 340 220" class="graphique" role="img" aria-label="Répartition par contexte">';
+  s += '<text x="10" y="13" class="rep-titre">Répartition par contexte</text>';
+  s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="20" />';
+  let offset = 0;
+  for (const c of Object.keys(CONTEXTES)) {
+    const v = cumul[c] || 0;
+    if (v <= 0 || total <= 0) continue;
+    const frac = v / total;
+    s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="' + COULEURS_CONTEXTE[c] + '" stroke-width="20" stroke-dasharray="' + (frac * C).toFixed(2) + ' ' + C.toFixed(2) + '" stroke-dashoffset="' + (-offset * C).toFixed(2) + '" transform="rotate(-90 ' + CX + ' ' + CY + ')" />';
+    offset += frac;
+  }
+  s += '<text x="' + CX + '" y="' + (CY - 2) + '" class="rep-total" text-anchor="middle">' + (total > 0 ? val(total) : "0") + '</text>';
+  s += '<text x="' + CX + '" y="' + (CY + 13) + '" class="rep-unite" text-anchor="middle">' + unite + '</text>';
+  let y = 35;
+  for (const c of Object.keys(CONTEXTES)) {
+    const v = cumul[c] || 0;
+    if (v <= 0 || total <= 0) continue;
+    const pct = Math.round((v / total) * 100);
+    s += '<circle cx="176" cy="' + (y - 4) + '" r="5" fill="' + COULEURS_CONTEXTE[c] + '" />';
+    s += '<text x="188" y="' + y + '" class="rep-legende">' + libelleContexte(c) + '</text>';
+    s += '<text x="332" y="' + y + '" class="rep-valeur" text-anchor="end">' + val(v) + " " + unite + " · " + pct + ' %</text>';
+    y += 30;
+  }
+  if (total <= 0) s += '<text x="176" y="40" class="rep-legende">Aucun contexte renseigné sur la période.</text>';
+  s += '</svg>';
+  return s;
+}
+
 function rendreStats() {
   const s = seriesPeriode(periodeStats);
   for (const b of document.querySelectorAll("[data-periode]")) b.classList.toggle("act", b.dataset.periode === periodeStats);
@@ -866,6 +917,8 @@ function rendreStats() {
   document.getElementById("graph").innerHTML = graphSvg(cumul, s.labels, seuil, metriqueStats === "unites" ? "unités" : "euros", objSem);
   /* Répartition par type sur la période active (v1.0.9). */
   document.getElementById("repartition").innerHTML = repartitionSvg(repartitionPeriode(periodeStats));
+  /* Anneau de répartition par contexte (v1.0.22). */
+  document.getElementById("graph-contextes").innerHTML = contexteSvg();
   const totalUnites = s.cumulUnites[s.cumulUnites.length - 1];
   const totalCout = s.cumulCout[s.cumulCout.length - 1];
   document.getElementById("stats-unites").textContent = fmt1(totalUnites) + " unités";
