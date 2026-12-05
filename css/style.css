@@ -138,11 +138,11 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 #gh-statut { margin-top: 8px; }
 .cachee { display: none; }
 /* ---------- Listes de réglages (standard commun) ---------- */
-.setlist { border: var(--bl); border-radius: 14px; background: var(--card); overflow: hidden; }
+.setlist { border: var(--bl); border-radius: 14px; background: var(--card); overflow: hidden; position: relative; }
 .setrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer;
   width: 100%; box-sizing: border-box; text-align: left; background: none; border: none;
   border-bottom: var(--bl); font-size: 14px; font-family: inherit; margin: 0; border-radius: 0; }
-.setrow:last-child { border-bottom: none; }
+.setrow:last-of-type { border-bottom: none; }
 .setrow svg { width: 22px; height: 22px; color: var(--accent); fill: none;
   stroke: currentColor; stroke-width: 1.5; flex: none; }
 .setrow .sr-t { flex: 1; min-width: 0; }
@@ -150,8 +150,7 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .setrow .sr-t span { display: block; font-size: 12px; color: var(--muted);
   line-height: 1.4; margin-top: 1px; }
 .setrow:active { background: var(--input); }
-.btn-fichier { position: relative; }
-.btn-fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;
+.fichier-cache { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;
   margin: 0; padding: 0; border: none; }
 
 /* ---------- Boutons ---------- */

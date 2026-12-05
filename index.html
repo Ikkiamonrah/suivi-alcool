@@ -247,7 +247,8 @@
         <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des consommations</span></span></button>
         <button id="btn-export-csv" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg><span class="sr-t"><b>Exporter en CSV</b><span>Tableur des consommations (date, type, unités, coût)</span></span></button>
         <button id="btn-export-ics" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="sr-t"><b>Exporter en calendrier (.ics)</b><span>Un événement par consommation, pour l'agenda</span></span></button>
-        <label class="btn-fichier setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5h16v2"/></svg><span class="sr-t"><b>Importer une sauvegarde</b><span>Restaurer un fichier JSON</span></span><input type="file" id="btn-import" accept=".json,application/json" /></label>
+        <button id="btn-import-btn" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5h16v2"/></svg><span class="sr-t"><b>Importer une sauvegarde</b><span>Restaurer un fichier JSON</span></span></button>
+        <input type="file" id="btn-import" accept=".json,application/json" class="fichier-cache" />
       </div>
       <p class="aide">L'export contient l'application, la version, la date et les données. Le fichier JSON peut être déposé sur Google Drive ou tout autre espace de stockage. L'import remplace les données actuelles après confirmation.</p>
       <label style="margin-top:14px">Synchronisation GitHub</label>

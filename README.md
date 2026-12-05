@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.8 : bouton Importer une sauvegarde aligné visuellement sur les autres boutons de sauvegarde : rangée de type bouton identique aux trois exports, champ fichier masqué déclenché par programmation
 - 1.0.7 : import de sauvegarde corrigé : fenêtre de confirmation interne (les boîtes natives restent muettes dans une application installée sur certains appareils), message explicite en cas de fichier invalide, champ fichier réarmé d'emblée
-- 1.0.6 : harmonisation et suivi enrichi : assistant IA (Mistral AI ou Gemini), export CSV et calendrier (.ics), bilan hebdomadaire par notification, alerte de seuil proche, journées sans alcool déclarées, badges de jalons, tendance sur quatre semaines, vue annuelle, prix payé réel, annulation de suppression, seuils personnalisés et premier jour de la semaine paramétrable
 
 ## Installation
 
