@@ -18,6 +18,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 - Suivi et motivation : série de jours sans alcool avec record personnel, jours sans sur les 7 derniers jours, objectif hebdomadaire personnalisé avec progression dans les statistiques
 - Journées sans alcool déclarées d'un geste dans le journal : l'intention du jour est marquée, tenue tant qu'aucune consommation n'est enregistrée, et comptée dans les statistiques
 - Bilan hebdomadaire par notification locale : récapitulatif de la semaine écoulée à la première ouverture du premier jour de la semaine
+- Menu Conseil : un conseil pour réduire sa consommation d'alcool ou découvrir un bienfait de la réduction, renouvelé chaque jour, avec un bouton pour en afficher un autre immédiatement
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos consommations et votre budget, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème, profil et prix moyens, seuils personnalisés, premier jour de la semaine, objectif, notifications, assistant IA, export et import JSON, export CSV et calendrier (.ics), synchronisation GitHub, réinitialisation
 - Application installable, fonctionne hors connexion, raccourcis d'application (Ajouter, Statistiques, Calendrier, IA)
@@ -26,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.25 : menu Conseil entre Calendrier et IA, conseil renouvelé chaque jour avec bouton de renouvellement immédiat
 - 1.0.24 : liste des contextes refondue (Cadre professionnel, En famille, Entre amis, Fête, Stress), Sans contexte précisé restant le choix par défaut
-- 1.0.23 : journal rangé par ordre chronologique, l'heure de déclaration faisant foi pour une consommation non horodatée
 
 ## Installation
 

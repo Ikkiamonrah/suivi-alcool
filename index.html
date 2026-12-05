@@ -170,6 +170,19 @@
       <p class="aide">Chaque jour affiche les unités d'alcool consommées. La couleur compare au seuil de repère quotidien du profil (3 unités pour un homme, 2 pour une femme, ou seuils personnalisés dans les Réglages). Un coche signale un jour sans consommation enregistrée. Un clic sur un jour ouvre le résumé détaillé de la journée. La vue annuelle résume les douze mois de l'année choisie.</p>
     </section>
 
+    <!-- Vue Conseil (v1.0.25) -->
+    <section class="vue cachee" id="vue-conseil">
+      <h2>Conseil</h2>
+      <div class="comparatif niv-neutre" id="conseil-carte">
+        <b id="conseil-titre"></b>
+        <span id="conseil-texte"></span>
+      </div>
+      <div class="ligne-boutons" style="margin-top:12px">
+        <button id="btn-conseil" class="btn-primaire">Nouveau conseil</button>
+      </div>
+      <p class="aide">Le conseil affiché change chaque jour. Le bouton Nouveau conseil en affiche un autre immédiatement. Ces conseils sont informatifs : ils ne remplacent ni un diagnostic ni l'avis d'un professionnel de santé.</p>
+    </section>
+
     <!-- Vue Assistant IA (v1.0.6) -->
     <section class="vue cachee" id="vue-ia">
       <h2>Assistant IA</h2>
@@ -190,6 +203,7 @@
     <button data-vue="ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Ajouter</span></button>
     <button data-vue="stats" aria-label="Statistiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg><span>Stats</span></button>
     <button data-vue="calendrier" aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendrier</span></button>
+    <button data-vue="conseil" aria-label="Conseil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.9 10.6c.8.7 1.3 1.4 1.5 2.4h4.8c.2-1 .7-1.7 1.5-2.4A6 6 0 0 0 12 3z"/></svg><span>Conseil</span></button>
     <button data-vue="ia" aria-label="Assistant IA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span>IA</span></button>
   </nav>
 
