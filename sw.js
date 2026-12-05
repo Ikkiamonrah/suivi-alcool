@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.15";
-const NOTES = "Journal : la barre de filtres de période s'affiche désormais en tête de la vue Journal, avant les mini-statistiques.";
+const CACHE = "suivi-alcool-1.0.16";
+const NOTES = "Service worker : l'ouverture de l'application charge la page à jour depuis le réseau ; la barre de filtres du journal reste unique, en tête de la vue.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const u = new URL(e.request.url);
   if (u.origin !== self.location.origin && !CDN.test(u.hostname)) return;
-  if (u.pathname === "/" || u.pathname === "/index.html") {
+  if (e.request.mode === "navigate") {
     e.respondWith(fetch(e.request).then(r => { caches.open(CACHE).then(c => c.put(e.request, r.clone())); return r; }).catch(() => caches.match(e.request).then(m => m || caches.match("./index.html"))));
     return;
   }
