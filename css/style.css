@@ -202,9 +202,10 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
   border: var(--bl); border-radius: 14px; margin-top: 4px; }
 .g-grille { stroke: var(--line); stroke-width: 1; }
 .g-axe { fill: var(--muted2); font-size: 9px; }
-.g-aire { fill: var(--accent); fill-opacity: .13; stroke: none; }
-.g-ligne { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-aire { fill: url(#g-grad); stroke: none; }
+.g-ligne { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .g-point { fill: var(--accent); }
+.g-vedette { stroke: var(--card); stroke-width: 2; }
 .g-seuil { stroke: #e5484d; stroke-width: 1.5; stroke-dasharray: 4 4; }
 .comparatif { border-radius: 14px; border: var(--bl); background: var(--card);
   padding: 12px 14px; margin-top: 12px; }

@@ -14,9 +14,13 @@
    classe attendue par le sélecteur .nav button (identique au référentiel
    Gestion des tâches), les vues Journal, Ajouter, Stats et Calendrier
    répondent de nouveau au toucher et au clic. */
+/* v1.0.3 : graphiques affinés (aire en dégradé vertical, grille à quatre
+   niveaux, repères rapprochés sur l'axe des jours, point du jour en vedette),
+   application renommée « Suivi consommation alcool », icônes PNG générées
+   par GitHub Actions : installation en application depuis GitHub Pages. */
 
-const APP = "Suivi Alcool";
-const APPV = "1.0.2";
+const APP = "Suivi consommation alcool";
+const APPV = "1.0.3";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -317,41 +321,61 @@ function arrondiMax(v) {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
 }
 
+function fmtAxe(v) {
+  /* Libellé d'axe : entier si possible, sinon une décimale à la française. */
+  const r = Math.round(v);
+  if (Math.abs(v - r) < 0.05) return String(r);
+  return v.toFixed(1).replace(".", ",");
+}
+
 function graphSvg(cumul, labels, seuil, unite) {
-  const W = 320, H = 150, GX = 34, GY = 18, GB = 30, GD = 10;
+  const W = 340, H = 168, GX = 40, GY = 16, GB = 30, GD = 14;
   const n = cumul.length;
   const maxY0 = Math.max.apply(null, cumul.concat(seuil ? [seuil] : [0]));
   const maxY = arrondiMax(maxY0 <= 0 ? 1 : maxY0);
   const iw = W - GX - GD, ih = H - GY - GB;
   const x = (i) => GX + (n <= 1 ? iw / 2 : (iw * i) / (n - 1));
   const y = (v) => GY + ih * (1 - Math.min(v, maxY) / maxY);
+  /* Grille à quatre niveaux, de 0 au maximum arrondi. */
   let grille = "";
-  for (let g = 0; g <= 2; g++) {
-    const v = (maxY / 2) * g;
-    grille += '<line x1="' + GX + '" y1="' + y(v) + '" x2="' + (W - GD) + '" y2="' + y(v) + '" class="g-grille" />' +
-      '<text x="' + (GX - 6) + '" y="' + (y(v) + 4) + '" class="g-axe" text-anchor="end">' + (g === 0 ? "0" : String(Math.round(v))) + "</text>";
+  for (let g = 0; g <= 3; g++) {
+    const v = (maxY / 3) * g;
+    grille += '<line x1="' + GX + '" y1="' + y(v).toFixed(1) + '" x2="' + (W - GD) + '" y2="' + y(v).toFixed(1) + '" class="g-grille" />' +
+      '<text x="' + (GX - 7) + '" y="' + (y(v) + 3.5).toFixed(1) + '" class="g-axe" text-anchor="end">' + fmtAxe(v) + "</text>";
   }
   let pts = "";
   for (let i = 0; i < n; i++) pts += (i === 0 ? "M" : " L") + x(i).toFixed(1) + " " + y(cumul[i]).toFixed(1);
-  const aire = pts + " L" + x(n - 1).toFixed(1) + " " + y(0) + " L" + x(0).toFixed(1) + " " + y(0) + " Z";
+  const aire = pts + " L" + x(n - 1).toFixed(1) + " " + y(0).toFixed(1) + " L" + x(0).toFixed(1) + " " + y(0).toFixed(1) + " Z";
+  /* Marqueurs réguliers, puis point du jour en vedette. */
+  const pas = n > 12 ? Math.ceil(n / 7) : 1;
   let marqueurs = "";
-  const pas = n > 31 ? Math.ceil(n / 8) : 1;
-  for (let i = 0; i < n; i += pas) marqueurs += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(cumul[i]).toFixed(1) + '" r="2.4" class="g-point" />';
-  let axeX = '<text x="' + GX + '" y="' + (H - 10) + '" class="g-axe">' + echapper(labels[0]) + "</text>";
-  const mi = Math.floor((n - 1) / 2);
-  axeX += '<text x="' + x(mi).toFixed(1) + '" y="' + (H - 10) + '" class="g-axe" text-anchor="middle">' + echapper(labels[mi]) + "</text>";
-  axeX += '<text x="' + (W - GD) + '" y="' + (H - 10) + '" class="g-axe" text-anchor="end">' + echapper(labels[n - 1]) + "</text>";
+  for (let i = 0; i < n; i += pas) marqueurs += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(cumul[i]).toFixed(1) + '" r="2.3" class="g-point" />';
+  const vedette = '<circle cx="' + x(n - 1).toFixed(1) + '" cy="' + y(cumul[n - 1]).toFixed(1) + '" r="3.4" class="g-point g-vedette" />';
+  /* Axe des jours : jusqu'à sept repères, premier et dernier aux bords. */
+  const indices = [];
+  for (let i = 0; i < n; i += pas) indices.push(i);
+  if (indices[indices.length - 1] !== n - 1) indices.push(n - 1);
+  let axeX = "";
+  for (const i of indices) {
+    const ancre = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+    const absc = ancre === "start" ? GX : ancre === "end" ? W - GD : x(i).toFixed(1);
+    axeX += '<text x="' + absc + '" y="' + (H - 11) + '" class="g-axe" text-anchor="' + ancre + '">' + echapper(labels[i]) + "</text>";
+  }
   let ligneSeuil = "";
   if (seuil && seuil <= maxY) {
-    ligneSeuil = '<line x1="' + GX + '" y1="' + y(seuil) + '" x2="' + (W - GD) + '" y2="' + y(seuil) + '" class="g-seuil" />' +
-      '<text x="' + (W - GD) + '" y="' + (y(seuil) - 5) + '" class="g-axe" text-anchor="end">seuil ' + String(seuil) + "</text>";
+    ligneSeuil = '<line x1="' + GX + '" y1="' + y(seuil).toFixed(1) + '" x2="' + (W - GD) + '" y2="' + y(seuil).toFixed(1) + '" class="g-seuil" />' +
+      '<text x="' + (GX + 6) + '" y="' + (y(seuil) - 5).toFixed(1) + '" class="g-axe">seuil ' + String(seuil) + "</text>";
   }
   return (
     '<svg viewBox="0 0 ' + W + " " + H + '" class="graphique" role="img" aria-label="Cumul ' + echapper(unite) + '">' +
+      '<defs><linearGradient id="g-grad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="var(--accent)" stop-opacity=".32" />' +
+        '<stop offset="1" stop-color="var(--accent)" stop-opacity="0" />' +
+      "</linearGradient></defs>" +
       grille +
       '<path d="' + aire + '" class="g-aire" />' +
       '<path d="' + pts + '" class="g-ligne" />' +
-      marqueurs + ligneSeuil + axeX +
+      marqueurs + vedette + ligneSeuil + axeX +
     "</svg>"
   );
 }

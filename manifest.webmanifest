@@ -1,6 +1,6 @@
 {
-  "name": "Suivi Alcool",
-  "short_name": "Alcool",
+  "name": "Suivi consommation alcool",
+  "short_name": "Conso",
   "description": "Comptabilisation des consommations d'alcool : unités, coût, seuils et statistiques.",
   "lang": "fr",
   "start_url": "./",

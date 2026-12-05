@@ -1,4 +1,4 @@
-# Suivi Alcool
+# Suivi consommation alcool
 
 Application web de comptabilisation des consommations d'alcool, construite sur la trame commune du projet (voir `Ikkiamonrah/modele-appli`). Publiée sur GitHub Pages : https://ikkiamonrah.github.io/suivi-alcool/
 
@@ -23,6 +23,8 @@ Application web de comptabilisation des consommations d'alcool, construite sur l
 - `sw.js` : service worker unifié (cache `suivi-alcool-<version>`), notes de version dans `NOTES`.
 - `manifest.webmanifest` : installation PWA, icônes PNG 192/512, raccourcis.
 - `icon.svg` : icône vectorielle.
+- `scripts/icones.js` : génération des icônes PNG (Node, sans dépendance).
+- `.github/workflows/icones.yml` : régénère et publie les icônes PNG à chaque modification du script.
 
 ## Sauvegarde des données
 
@@ -34,9 +36,9 @@ Application web de comptabilisation des consommations d'alcool, construite sur l
 - Version au format X.Y.Z : `APPV` dans `js/app.js`, `CACHE` dans `sw.js` et pied de page avancent ensemble ; chaque version porte un commentaire dans `js/app.js` et une `NOTES` dans `sw.js`.
 - Messages de commit : « Version X.Y.Z : ... ».
 
-## Icônes PNG
+## Installation en application
 
-Téléverser `icon-192.png` et `icon-512.png` à la racine du dépôt (référencées par le manifeste et par `apple-touch-icon`). L'installation complète en application nécessite ce téléversement.
+Depuis https://ikkiamonrah.github.io/suivi-alcool/, le navigateur propose d'installer l'application : Android et ordinateur (« Installer l'application » dans le menu), iOS (Partager puis « Sur l'écran d'accueil »). Les icônes PNG `icon-192.png` et `icon-512.png` requises par le manifeste sont générées automatiquement dans le dépôt par GitHub Actions via `scripts/icones.js` : aucune manipulation n'est nécessaire.
 
 ## Avertissement
 

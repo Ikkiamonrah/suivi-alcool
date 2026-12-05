@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.2";
-const NOTES = "Boutons du bandeau réparés : les vues Journal, Ajouter, Stats et Calendrier répondent de nouveau au toucher et au clic.";
+const CACHE = "suivi-alcool-1.0.3";
+const NOTES = "Graphiques affinés (aire en dégradé, grille à quatre niveaux, point du jour en vedette), application renommée Suivi consommation alcool, icônes PNG générées automatiquement : installation en application depuis GitHub Pages.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
