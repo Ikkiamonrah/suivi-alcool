@@ -1,1 +1,41 @@
-# suivi-alcool
+# Suivi Alcool
+
+Application web de comptabilisation des consommations d'alcool, construite sur la trame commune du projet (voir `Ikkiamonrah/modele-appli`). Publiée sur GitHub Pages : https://ikkiamonrah.github.io/suivi-alcool/
+
+## Fonctionnalités
+
+- Ajout des consommations (date, type, contenance, degré, nombre de verres) avec bouton dédié, correction (Modifier) et suppression.
+- Types d'alcool : bière, vin, spiritueux, cidre, cocktail, autre. Contenances proposées par type (bière : 25, 33, 50, 75 cl, etc.) avec saisie libre possible.
+- Unité d'alcool (10 g d'alcool pur) calculée automatiquement : unités = cl x degré/100 x 0,789.
+- Coût calculé à partir d'un prix moyen par litre et par type, ajustable dans les Réglages.
+- Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, totaux de la période.
+- Comparatif aux seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme ; profil sélectionnable dans les Réglages.
+- Réglages standard du projet : thème sombre/clair/système, export et import JSON, synchronisation GitHub (envoi et récupération, sauvegarde automatique toutes les 5 minutes), indicateur hors ligne, carte de mise à jour.
+- Raccourcis d'application : Nouvelle consommation (`?vue=ajouter`), Statistiques (`?vue=stats`).
+
+## Structure
+
+- `index.html` : page unique (en-tête, journal, formulaire, statistiques, bandeau, réglages).
+- `css/style.css` : charte graphique commune (thème sombre, accents violets).
+- `js/app.js` : logique (données en `localStorage` clé `suivi-alcool-v1`, rendu, graphiques SVG, GitHub, export/import).
+- `sw.js` : service worker unifié (cache `suivi-alcool-<version>`), notes de version dans `NOTES`.
+- `manifest.webmanifest` : installation PWA, icônes PNG 192/512, raccourcis.
+- `icon.svg` : icône vectorielle.
+
+## Sauvegarde des données
+
+- GitHub : Réglages > Synchronisation GitHub. Jeton fine-grained (Contents : Read and write) stocké sur l'appareil, envoi et récupération manuels, sauvegarde automatique toutes les 5 minutes.
+- Google Drive et tout autre stockage : Réglages > Export et import. Le fichier JSON exporté (`sauvegarde-suivi-alcool.json`) peut être déposé sur Drive via l'app Fichiers ; l'import restaure les données.
+
+## Conventions
+
+- Version au format X.Y.Z : `APPV` dans `js/app.js`, `CACHE` dans `sw.js` et pied de page avancent ensemble ; chaque version porte un commentaire dans `js/app.js` et une `NOTES` dans `sw.js`.
+- Messages de commit : « Version X.Y.Z : ... ».
+
+## Icônes PNG
+
+Téléverser `icon-192.png` et `icon-512.png` à la racine du dépôt (référencées par le manifeste et par `apple-touch-icon`). L'installation complète en application nécessite ce téléversement.
+
+## Avertissement
+
+Les seuils affichés sont des repères de santé publique indicatifs et ne constituent pas un avis médical.

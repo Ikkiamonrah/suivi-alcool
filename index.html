@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Suivi Alcool</title>
+  <meta name="description" content="Comptabilisation des consommations d'alcool : unités, coût, seuils et statistiques." />
+  <meta name="theme-color" content="#0b0d14" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Alcool" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="entete">
+    <div class="entete-interieur">
+      <div class="marque">
+        <img src="icon.svg" alt="" width="22" height="22" />
+        <h1>Suivi Alcool</h1>
+      </div>
+      <button id="btn-reglages" class="btn-reglages-haut" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.09a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55h.09a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.09a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Vue Journal -->
+    <section class="vue" id="vue-conso">
+      <div class="stats-mini">
+        <div><b id="mini-jour">0</b><span>Aujourd'hui</span></div>
+        <div><b id="mini-semaine">0</b><span>Cette semaine</span></div>
+        <div><b id="mini-cout">0</b><span>Coût 7 jours</span></div>
+      </div>
+      <div id="liste-conso"></div>
+    </section>
+
+    <!-- Vue Ajouter -->
+    <section class="vue cachee" id="vue-ajouter">
+      <h2 id="titre-ajout">Nouvelle consommation</h2>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-date">Date</label>
+          <input type="date" id="f-date" />
+        </div>
+        <div>
+          <label for="f-type">Type d'alcool</label>
+          <select id="f-type"></select>
+        </div>
+        <div>
+          <label for="f-cl">Contenance</label>
+          <select id="f-cl"></select>
+        </div>
+        <div>
+          <label for="f-cl-libre">Contenance libre (cl)</label>
+          <input type="number" id="f-cl-libre" class="cachee" min="1" max="5000" step="0.5" inputmode="decimal" placeholder="25" />
+        </div>
+        <div>
+          <label for="f-degre">Degré (%)</label>
+          <input type="number" id="f-degre" min="0.5" max="90" step="0.1" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="f-qte">Quantité (nombre)</label>
+          <input type="number" id="f-qte" min="1" max="50" step="1" inputmode="numeric" value="1" />
+        </div>
+        <div class="plein ligne-boutons">
+          <button id="btn-valider" class="btn-primaire">Ajouter</button>
+          <button id="btn-annuler" class="btn-sec cachee">Annuler</button>
+        </div>
+      </div>
+      <p class="aide">Une unité d'alcool correspond à 10 g d'alcool pur : environ un demi de bière (25 cl à 5 %), un verre de vin (12 cl à 12 %) ou un shooter (4 cl à 40 %). La contenance, le degré et le nombre de verres sont modifiables.</p>
+    </section>
+
+    <!-- Vue Statistiques -->
+    <section class="vue cachee" id="vue-stats">
+      <h2>Statistiques</h2>
+      <div class="choix-theme" id="periodes">
+        <button data-periode="semaine" class="act">Semaine</button>
+        <button data-periode="mois">Mois</button>
+        <button data-periode="annee">Année</button>
+      </div>
+      <div class="choix-theme" id="metriques" style="margin-top:8px">
+        <button data-metrique="unites" class="act">Unités</button>
+        <button data-metrique="couts">Euros</button>
+      </div>
+      <div id="graph"></div>
+      <div class="blocs-stats">
+        <div><b id="stats-unites">0</b><span>Unités sur la période</span></div>
+        <div><b id="stats-cout">0</b><span>Coût sur la période</span></div>
+      </div>
+      <div id="comparatif" class="comparatif niv-neutre"></div>
+      <p class="aide">Seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme. Au-delà, la consommation devient à risque. Ces repères sont indicatifs et ne remplacent pas un avis médical.</p>
+    </section>
+  </main>
+
+  <footer id="pied">Suivi Alcool · version 1.0.0<span id="pied-connexion"> · hors ligne</span></footer>
+  <nav>
+    <button class="act" data-vue="conso" aria-label="Journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-1.1 10.5a4 4 0 0 1-4 3.5 4 4 0 0 1-4-3.5z"/><path d="M12 17v4M8 21h8"/></svg><span>Journal</span></button>
+    <button data-vue="ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter</span></button>
+    <button data-vue="stats" aria-label="Statistiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg><span>Stats</span></button>
+  </nav>
+
+  <!-- Fenêtre Réglages (standard commun) -->
+  <div class="modale" id="modal-reglages" role="dialog" aria-modal="true" aria-labelledby="titre-reglages">
+    <div class="modale-contenu">
+      <h3 id="titre-reglages">Réglages</h3>
+      <label>Thème de l'interface</label>
+      <div class="choix-theme" id="choix-theme">
+        <button data-theme-pref="dark">Sombre</button>
+        <button data-theme-pref="light">Clair</button>
+        <button data-theme-pref="system">Système</button>
+      </div>
+      <label style="margin-top:14px">Profil et prix moyens</label>
+      <div class="grille-reglages">
+        <label for="profil">Profil pour les seuils</label>
+        <select id="profil">
+          <option value="homme">Homme (21 unités par semaine)</option>
+          <option value="femme">Femme (14 unités par semaine)</option>
+        </select>
+      </div>
+      <div class="grille-reglages" id="prix-moyens">
+        <label for="prix-biere">Bière (EUR par litre)</label>
+        <input type="number" id="prix-biere" min="0" step="0.1" inputmode="decimal" />
+        <label for="prix-vin">Vin (EUR par litre)</label>
+        <input type="number" id="prix-vin" min="0" step="0.1" inputmode="decimal" />
+        <label for="prix-spiritueux">Spiritueux (EUR par litre)</label>
+        <input type="number" id="prix-spiritueux" min="0" step="0.1" inputmode="decimal" />
+        <label for="prix-cidre">Cidre (EUR par litre)</label>
+        <input type="number" id="prix-cidre" min="0" step="0.1" inputmode="decimal" />
+        <label for="prix-cocktail">Cocktail (EUR par litre)</label>
+        <input type="number" id="prix-cocktail" min="0" step="0.1" inputmode="decimal" />
+        <label for="prix-autre">Autre (EUR par litre)</label>
+        <input type="number" id="prix-autre" min="0" step="0.1" inputmode="decimal" />
+      </div>
+      <p class="aide">Le coût d'une consommation est calculé à partir du prix moyen du litre de son type, ajustable ci-dessus. Exemple : un demi de bière à 12 EUR par litre compte 3,00 EUR.</p>
+      <label style="margin-top:14px">Export et import</label>
+      <div class="setlist">
+        <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des consommations</span></span></button>
+        <label class="btn-fichier setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5h16v2"/></svg><span class="sr-t"><b>Importer une sauvegarde</b><span>Restaurer un fichier JSON</span></span><input type="file" id="btn-import" accept=".json,application/json" /></label>
+      </div>
+      <p class="aide">L'export contient l'application, la version, la date et les données. Le fichier JSON peut être déposé sur Google Drive ou tout autre espace de stockage. L'import remplace les données actuelles après confirmation.</p>
+      <label style="margin-top:14px">Synchronisation GitHub</label>
+      <div class="grille-reglages">
+        <label for="gh-proprio">Propriétaire</label>
+        <input type="text" id="gh-proprio" placeholder="Ikkiamonrah" spellcheck="false" autocomplete="off" />
+        <label for="gh-depot">Dépôt des données</label>
+        <input type="text" id="gh-depot" placeholder="donnees-alcool" spellcheck="false" autocomplete="off" />
+        <label for="gh-fichier">Fichier</label>
+        <input type="text" id="gh-fichier" placeholder="suivi-alcool.json" spellcheck="false" autocomplete="off" />
+        <label for="gh-jeton">Jeton d'accès</label>
+        <input type="password" id="gh-jeton" placeholder="Jeton d'accès" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="ligne-boutons coche-auto">
+        <input type="checkbox" id="gh-auto" />
+        <label for="gh-auto">Récupérer à l'ouverture</label>
+      </div>
+      <div class="ligne-boutons coche-auto">
+        <input type="checkbox" id="gh-sauvegarde-auto" />
+        <label for="gh-sauvegarde-auto">Sauvegarde auto (5 min)</label>
+      </div>
+      <div class="ligne-boutons">
+        <button id="btn-gh-envoyer" class="btn-primaire">📤 Envoyer</button>
+        <button id="btn-gh-recuperer" class="btn-sec">↓ Récupérer</button>
+      </div>
+      <div id="gh-statut" class="aide cachee"></div>
+      <p class="aide">Jeton fine-grained (Contents : Read and write) stocké sur cet appareil.</p>
+      <label style="margin-top:14px">Réinitialiser</label>
+      <button id="btn-raz" class="btn-danger-plein">Effacer toutes les données</button>
+      <p class="aide">Supprime définitivement toutes les données et réglages de cet appareil. Opération irréversible.</p>
+      <label style="margin-top:14px">À propos</label>
+      <p class="aide" id="apropos"></p>
+      <div class="ligne-boutons"><button id="btn-fermer-reglages" class="btn-sec" style="width:100%">Fermer</button></div>
+    </div>
+  </div>
+
+  <!-- Carte « Mise à jour effectuée » (standard commun) -->
+  <div class="upCard" id="upCard" role="status" aria-live="polite">
+    <div class="upHead"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--mod)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div>
+    <div class="upJump"><span class="upOld" id="upFrom">1.0.0</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.0</span></div>
+    <p class="upNotes">Nouveautés : <span id="upNotes"></span></p>
+    <div class="upBtns"><button class="btn sec" id="upLater">Plus tard</button><button class="btn main" id="upBtn">Recharger</button></div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

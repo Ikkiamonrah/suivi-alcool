@@ -1,0 +1,717 @@
+/* Suivi Alcool — comptabilisation des consommations d'alcool.
+   Trame commune des applications web du projet.
+   Conventions : APPV et le cache du service worker avancent ensemble (format X.Y.Z),
+   chaque version porte un commentaire ci-dessous et une NOTES dans sw.js. */
+/* v1.0.0 : création de l'application : ajout et correction des consommations,
+   types d'alcool et contenances, unités d'alcool et coût, suivi hebdomadaire,
+   mensuel et annuel avec graphiques cumulés, comparatif aux seuils de repère,
+   synchronisation GitHub et export/import JSON. */
+
+const APP = "Suivi Alcool";
+const APPV = "1.0.0";
+const DATA_KEY = "suivi-alcool-v1";
+const THEME_KEY = "suivi-alcool-theme";
+const GH_KEY = "suivi-alcool-gh";
+const FICHIER_DEFAUT = "suivi-alcool.json";
+
+/* ---------- Types d'alcool, contenances, prix moyens ---------- */
+
+/* Prix moyen par litre (EUR) : coût d'une consommation = prix du type x contenance.
+   Chaque prix est ajustable dans les Réglages. */
+const TYPES = [
+  { id: "biere", nom: "Bière", degre: 5, contenances: [25, 33, 50, 75], prix: 12 },
+  { id: "vin", nom: "Vin", degre: 12, contenances: [10, 12, 15, 75], prix: 30 },
+  { id: "spiritueux", nom: "Spiritueux", degre: 40, contenances: [2, 4, 7, 70], prix: 125 },
+  { id: "cidre", nom: "Cidre", degre: 5, contenances: [25, 33, 50], prix: 10 },
+  { id: "cocktail", nom: "Cocktail", degre: 20, contenances: [10, 15, 20], prix: 60 },
+  { id: "autre", nom: "Autre", degre: 10, contenances: [10, 25, 33, 50], prix: 15 },
+];
+
+function typeParId(id) {
+  for (const t of TYPES) if (t.id === id) return t;
+  return TYPES[TYPES.length - 1];
+}
+
+/* Seuils de repère d'alcoolisation (OMS) : unités d'alcool par jour et par
+   semaine au-delà desquels la consommation devient à risque. */
+const SEUILS = { homme: { jour: 3, semaine: 21 }, femme: { jour: 2, semaine: 14 } };
+
+/* Unité d'alcool = 10 g d'alcool pur ; densité de l'éthanol 0,789 g/ml. */
+function unitesPour(cl, degre, qte) {
+  return (qte || 1) * cl * (degre / 100) * 0.789;
+}
+
+/* ---------- État ---------- */
+
+var state = { items: [], prix: {}, profil: "homme" };
+let vueActive = "conso";
+var editionId = null;
+let periodeStats = "semaine";
+let metriqueStats = "unites";
+
+function prixDefaut() {
+  const p = {};
+  for (const t of TYPES) p[t.id] = t.prix;
+  return p;
+}
+
+function chargerDonnees() {
+  try {
+    const v = JSON.parse(localStorage.getItem(DATA_KEY));
+    if (v && typeof v === "object" && Array.isArray(v.items)) {
+      state = {
+        items: v.items,
+        prix: Object.assign(prixDefaut(), v.prix || {}),
+        profil: v.profil === "femme" ? "femme" : "homme",
+      };
+    }
+  } catch (e) { /* stockage illisible : repli silencieux sur l'état vide */ }
+}
+
+function sauvegarder() { localStorage.setItem(DATA_KEY, JSON.stringify(state)); }
+
+function coutPour(item) {
+  const p = state.prix[item.type] !== undefined ? state.prix[item.type] : typeParId(item.type).prix;
+  return (item.qte || 1) * item.cl / 100 * p;
+}
+
+/* ---------- Thème ---------- */
+
+let themeMode = localStorage.getItem(THEME_KEY) || "system";
+
+function appliquerTheme() {
+  const clair = themeMode === "light" || (themeMode === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.setAttribute("data-theme", clair ? "light" : "dark");
+  const mt = document.querySelector('meta[name="theme-color"]');
+  if (mt) mt.setAttribute("content", clair ? "#f2f3f8" : "#0b0d14");
+  for (const b of document.querySelectorAll("#choix-theme button")) b.classList.toggle("act", b.dataset.themePref === themeMode);
+}
+
+/* ---------- Toast ---------- */
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("open");
+  clearTimeout(toast._h);
+  toast._h = setTimeout(() => t.classList.remove("open"), 2600);
+}
+
+/* ---------- Dates ---------- */
+
+function pad2(n) { return n < 10 ? "0" + n : String(n); }
+function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function dateFr(iso) { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso || ""); }
+
+/* ---------- Consommations ---------- */
+
+function unitesItem(item) { return unitesPour(item.cl, item.degre, item.qte); }
+
+function totalItems(filtre) {
+  let u = 0, c = 0;
+  for (const it of state.items) {
+    if (!filtre(it)) continue;
+    u += unitesItem(it);
+    c += coutPour(it);
+  }
+  return { unites: u, cout: c };
+}
+
+function consoDuJour() { const auj = isoDate(new Date()); return totalItems((it) => it.date === auj); }
+function consoSemaine() {
+  const refs = [];
+  const d = new Date();
+  for (let i = 6; i >= 0; i--) { const j = new Date(d); j.setDate(d.getDate() - i); refs.push(isoDate(j)); }
+  const s = new Set(refs);
+  return totalItems((it) => s.has(it.date));
+}
+
+function remplirTypes() {
+  const sel = document.getElementById("f-type");
+  sel.innerHTML = TYPES.map((t) => '<option value="' + t.id + '">' + t.nom + "</option>").join("");
+}
+
+function remplirContenances() {
+  const sel = document.getElementById("f-cl");
+  const t = typeParId(document.getElementById("f-type").value);
+  sel.innerHTML = t.contenances.map((c) => '<option value="' + c + '">' + c + " cl</option>").join("") +
+    '<option value="autre">Autre (saisir)</option>';
+  sel.value = String(t.contenances[0]);
+  majChampLibre();
+}
+
+function majChampLibre() {
+  const sel = document.getElementById("f-cl");
+  const libre = document.getElementById("f-cl-libre");
+  libre.classList.toggle("cachee", sel.value !== "autre");
+}
+
+function remplirFormulaire(item) {
+  document.getElementById("f-date").value = item ? item.date : isoDate(new Date());
+  document.getElementById("f-type").value = item ? item.type : TYPES[0].id;
+  remplirContenances();
+  if (item) {
+    if (typeParId(item.type).contenances.indexOf(item.cl) >= 0) {
+      document.getElementById("f-cl").value = String(item.cl);
+    } else {
+      document.getElementById("f-cl").value = "autre";
+      document.getElementById("f-cl-libre").value = String(item.cl);
+    }
+    majChampLibre();
+    document.getElementById("f-degre").value = String(item.degre);
+    document.getElementById("f-qte").value = String(item.qte || 1);
+  } else {
+    document.getElementById("f-cl-libre").value = "";
+    document.getElementById("f-degre").value = String(TYPES[0].degre);
+    document.getElementById("f-qte").value = "1";
+  }
+  document.getElementById("titre-ajout").textContent = item ? "Modifier la consommation" : "Nouvelle consommation";
+  document.getElementById("btn-valider").textContent = item ? "Enregistrer" : "Ajouter";
+  document.getElementById("btn-annuler").classList.toggle("cachee", !item);
+}
+
+function lireCl() {
+  const sel = document.getElementById("f-cl").value;
+  if (sel !== "autre") return Number(sel);
+  return Number(document.getElementById("f-cl-libre").value);
+}
+
+function soumettreConso() {
+  const date = document.getElementById("f-date").value;
+  const type = document.getElementById("f-type").value;
+  const cl = lireCl();
+  const degre = Number(document.getElementById("f-degre").value);
+  const qte = Number(document.getElementById("f-qte").value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Choisissez une date valide."); return; }
+  if (!(cl > 0 && cl <= 5000)) { toast("Choisissez une contenance valide."); return; }
+  if (!(degre > 0 && degre <= 90)) { toast("Choisissez un degré valide (0,5 à 90)."); return; }
+  if (!(qte >= 1 && qte <= 50)) { toast("Choisissez une quantité valide."); return; }
+  if (editionId) {
+    const it = state.items.find((x) => x.id === editionId);
+    if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; }
+    toast("Consommation corrigée.");
+  } else {
+    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte });
+    toast("Consommation ajoutée (" + unitesPour(cl, degre, qte).toFixed(1).replace(".", ",") + " unités).");
+  }
+  editionId = null;
+  sauvegarder();
+  remplirFormulaire(null);
+  allerVue("conso");
+}
+
+function modifierConso(id) {
+  const it = state.items.find((x) => x.id === id);
+  if (!it) return;
+  editionId = id;
+  remplirFormulaire(it);
+  allerVue("ajouter");
+}
+
+function supprimerConso(id) {
+  const it = state.items.find((x) => x.id === id);
+  if (!it) return;
+  if (!confirm("Supprimer cette consommation du " + dateFr(it.date) + " ?")) return;
+  state.items = state.items.filter((x) => x.id !== id);
+  if (editionId === id) { editionId = null; remplirFormulaire(null); }
+  sauvegarder();
+  rendreConso();
+  toast("Consommation supprimée.");
+}
+
+/* ---------- Rendu : journal ---------- */
+
+function echapper(t) {
+  return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function fmt1(n) { return n.toFixed(1).replace(".", ","); }
+function fmt2(n) { return n.toFixed(2).replace(".", ","); }
+
+function rendreConso() {
+  const jour = consoDuJour();
+  const sem = consoSemaine();
+  document.getElementById("mini-jour").textContent = fmt1(jour.unites) + " unité" + (jour.unites >= 2 ? "s" : "");
+  document.getElementById("mini-semaine").textContent = fmt1(sem.unites) + " unité" + (sem.unites >= 2 ? "s" : "");
+  document.getElementById("mini-cout").textContent = fmt2(sem.cout) + " €";
+  const liste = document.getElementById("liste-conso");
+  const items = state.items.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
+  if (!items.length) {
+    liste.innerHTML = '<div class="vue-vide">Aucune consommation enregistrée.<br />Ajoutez-en une avec le bouton Ajouter.</div>';
+    return;
+  }
+  liste.innerHTML = items.map((it) => {
+    const t = typeParId(it.type);
+    return (
+      '<div class="carte conso" data-id="' + it.id + '">' +
+        '<div class="conso-tete">' +
+          "<b>" + dateFr(it.date) + "</b>" +
+          '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %</span>" +
+        "</div>" +
+        '<div class="conso-chiffres">' +
+          "<span>" + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "") + "</span>" +
+          "<span>" + fmt2(coutPour(it)) + " €</span>" +
+        "</div>" +
+        '<div class="conso-actions">' +
+          '<button class="btn-discret" data-action="modifier">Modifier</button>' +
+          '<button class="btn-discret btn-danger" data-action="supprimer">Supprimer</button>' +
+        "</div>" +
+      "</div>"
+    );
+  }).join("");
+}
+
+/* ---------- Rendu : statistiques ---------- */
+
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+function seriesPeriode(periode) {
+  /* Renvoie { labels, jours, cumulUnites, cumulCout } : valeurs cumulées. */
+  const today = new Date();
+  const buckets = [];
+  if (periode === "semaine") {
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today); d.setDate(today.getDate() - i);
+      buckets.push({ key: isoDate(d), label: pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) });
+    }
+  } else if (periode === "mois") {
+    const n = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    for (let j = 1; j <= n; j++) {
+      const d = new Date(today.getFullYear(), today.getMonth(), j);
+      buckets.push({ key: isoDate(d), label: pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) });
+    }
+  } else {
+    for (let m = 0; m < 12; m++) {
+      const mm = m < 9 ? "0" + (m + 1) : String(m + 1);
+      buckets.push({ key: today.getFullYear() + "-" + mm, label: MOIS_COURTS[m] });
+    }
+  }
+  const unites = new Array(buckets.length).fill(0);
+  const couts = new Array(buckets.length).fill(0);
+  for (const it of state.items) {
+    for (let i = 0; i < buckets.length; i++) {
+      const cle = periode === "annee" ? String(it.date).slice(0, 7) : it.date;
+      if (cle === buckets[i].key) { unites[i] += unitesItem(it); couts[i] += coutPour(it); break; }
+    }
+  }
+  const cumulUnites = [], cumulCout = [];
+  let su = 0, sc = 0;
+  for (let i = 0; i < buckets.length; i++) { su += unites[i]; sc += couts[i]; cumulUnites.push(su); cumulCout.push(sc); }
+  return { labels: buckets.map((b) => b.label), cumulUnites, cumulCout };
+}
+
+function arrondiMax(v) {
+  if (v <= 1) return 1;
+  const p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
+  const m = v / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+}
+
+function graphSvg(cumul, labels, seuil, unite) {
+  const W = 320, H = 150, GX = 34, GY = 18, GB = 30, GD = 10;
+  const n = cumul.length;
+  const maxY0 = Math.max.apply(null, cumul.concat(seuil ? [seuil] : [0]));
+  const maxY = arrondiMax(maxY0 <= 0 ? 1 : maxY0);
+  const iw = W - GX - GD, ih = H - GY - GB;
+  const x = (i) => GX + (n <= 1 ? iw / 2 : (iw * i) / (n - 1));
+  const y = (v) => GY + ih * (1 - Math.min(v, maxY) / maxY);
+  let grille = "";
+  for (let g = 0; g <= 2; g++) {
+    const v = (maxY / 2) * g;
+    grille += '<line x1="' + GX + '" y1="' + y(v) + '" x2="' + (W - GD) + '" y2="' + y(v) + '" class="g-grille" />' +
+      '<text x="' + (GX - 6) + '" y="' + (y(v) + 4) + '" class="g-axe" text-anchor="end">' + (g === 0 ? "0" : String(Math.round(v))) + "</text>";
+  }
+  let pts = "";
+  for (let i = 0; i < n; i++) pts += (i === 0 ? "M" : " L") + x(i).toFixed(1) + " " + y(cumul[i]).toFixed(1);
+  const aire = pts + " L" + x(n - 1).toFixed(1) + " " + y(0) + " L" + x(0).toFixed(1) + " " + y(0) + " Z";
+  let marqueurs = "";
+  const pas = n > 31 ? Math.ceil(n / 8) : 1;
+  for (let i = 0; i < n; i += pas) marqueurs += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(cumul[i]).toFixed(1) + '" r="2.4" class="g-point" />';
+  let axeX = '<text x="' + GX + '" y="' + (H - 10) + '" class="g-axe">' + echapper(labels[0]) + "</text>";
+  const mi = Math.floor((n - 1) / 2);
+  axeX += '<text x="' + x(mi).toFixed(1) + '" y="' + (H - 10) + '" class="g-axe" text-anchor="middle">' + echapper(labels[mi]) + "</text>";
+  axeX += '<text x="' + (W - GD) + '" y="' + (H - 10) + '" class="g-axe" text-anchor="end">' + echapper(labels[n - 1]) + "</text>";
+  let ligneSeuil = "";
+  if (seuil && seuil <= maxY) {
+    ligneSeuil = '<line x1="' + GX + '" y1="' + y(seuil) + '" x2="' + (W - GD) + '" y2="' + y(seuil) + '" class="g-seuil" />' +
+      '<text x="' + (W - GD) + '" y="' + (y(seuil) - 5) + '" class="g-axe" text-anchor="end">seuil ' + String(seuil) + "</text>";
+  }
+  return (
+    '<svg viewBox="0 0 ' + W + " " + H + '" class="graphique" role="img" aria-label="Cumul ' + echapper(unite) + '">' +
+      grille +
+      '<path d="' + aire + '" class="g-aire" />' +
+      '<path d="' + pts + '" class="g-ligne" />' +
+      marqueurs + ligneSeuil + axeX +
+    "</svg>"
+  );
+}
+
+function niveauComparatif(unites, seuil) {
+  if (unites <= 0) return { cls: "niv-neutre", texte: "Aucune consommation enregistrée cette semaine." };
+  const r = unites / seuil;
+  if (r <= 0.5) return { cls: "niv-vert", texte: "Consommation modérée : sous la moitié du seuil de repère." };
+  if (r <= 1) return { cls: "niv-jaune", texte: "Sous le seuil de repère, restez vigilant." };
+  if (r <= 1.5) return { cls: "niv-orange", texte: "Seuil de repère dépassé : consommation à risque croissant." };
+  return { cls: "niv-rouge", texte: "Nettement au-delà du seuil de repère : risque élevé." };
+}
+
+function rendreStats() {
+  const s = seriesPeriode(periodeStats);
+  for (const b of document.querySelectorAll("[data-periode]")) b.classList.toggle("act", b.dataset.periode === periodeStats);
+  for (const b of document.querySelectorAll("[data-metrique]")) b.classList.toggle("act", b.dataset.metrique === metriqueStats);
+  const cumul = metriqueStats === "unites" ? s.cumulUnites : s.cumulCout;
+  const seuil = periodeStats === "semaine" && metriqueStats === "unites" ? SEUILS[state.profil].semaine : null;
+  document.getElementById("graph").innerHTML = graphSvg(cumul, s.labels, seuil, metriqueStats === "unites" ? "unités" : "euros");
+  const totalUnites = s.cumulUnites[s.cumulUnites.length - 1];
+  const totalCout = s.cumulCout[s.cumulCout.length - 1];
+  document.getElementById("stats-unites").textContent = fmt1(totalUnites) + " unités";
+  document.getElementById("stats-cout").textContent = fmt2(totalCout) + " €";
+  const seuilSemaine = SEUILS[state.profil].semaine;
+  const sem = seriesPeriode("semaine");
+  const uSem = sem.cumulUnites[sem.cumulUnites.length - 1];
+  const niv = niveauComparatif(uSem, seuilSemaine);
+  const comp = document.getElementById("comparatif");
+  comp.className = "comparatif " + niv.cls;
+  comp.innerHTML =
+    "<b>" + fmt1(uSem) + " unités cette semaine</b>" +
+    "<span>Seuil de repère (profil " + state.profil + ") : " + seuilSemaine + " unités par semaine, " + SEUILS[state.profil].jour + " par jour.</span>" +
+    "<span>" + niv.texte + "</span>";
+}
+
+/* ---------- Navigation ---------- */
+
+function allerVue(vue) {
+  vueActive = vue;
+  for (const v of ["conso", "ajouter", "stats"]) {
+    document.getElementById("vue-" + v).classList.toggle("cachee", v !== vue);
+  }
+  for (const b of document.querySelectorAll(".nav button")) b.classList.toggle("act", b.dataset.vue === vue);
+  if (vue === "conso") rendreConso();
+  if (vue === "stats") rendreStats();
+}
+
+/* ---------- Export et import ---------- */
+
+function enveloppe() {
+  return { app: APP, version: APPV, date: new Date().toISOString(), donnees: state };
+}
+
+function exporterSauvegarde() {
+  const blob = new Blob([JSON.stringify(enveloppe(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sauvegarde-suivi-alcool.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Sauvegarde exportée.");
+}
+
+function importerSauvegarde(texte) {
+  const data = JSON.parse(texte);
+  const donnees = data && data.donnees !== undefined ? data.donnees : data;
+  if (!donnees || typeof donnees !== "object" || !Array.isArray(donnees.items)) { toast("Fichier illisible."); return; }
+  if (!confirm("L'import remplace les données actuelles de cet appareil. Continuer ?")) return;
+  state = {
+    items: donnees.items,
+    prix: Object.assign(prixDefaut(), donnees.prix || {}),
+    profil: donnees.profil === "femme" ? "femme" : "homme",
+  };
+  sauvegarder();
+  rendreConso();
+  remplirReglages();
+  toast("Sauvegarde importée.");
+}
+
+/* ---------- Synchronisation GitHub (standard commun) ---------- */
+
+function configGhDefaut() {
+  return { owner: "", repo: "", file: FICHIER_DEFAUT, token: "", pullOpen: false, saveAuto: true, dernierSha: null, dernierContenu: null };
+}
+
+function ghConfig() {
+  try {
+    const v = JSON.parse(localStorage.getItem(GH_KEY));
+    return Object.assign(configGhDefaut(), v || {});
+  } catch (e) { return configGhDefaut(); }
+}
+
+function ghSauverConfig(c) { localStorage.setItem(GH_KEY, JSON.stringify(c)); }
+
+function lireChampsGh() {
+  const c = ghConfig();
+  c.owner = document.getElementById("gh-proprio").value.trim();
+  c.repo = document.getElementById("gh-depot").value.trim();
+  c.file = document.getElementById("gh-fichier").value.trim() || FICHIER_DEFAUT;
+  c.token = document.getElementById("gh-jeton").value.trim();
+  c.pullOpen = document.getElementById("gh-auto").checked;
+  c.saveAuto = document.getElementById("gh-sauvegarde-auto").checked;
+  ghSauverConfig(c);
+}
+
+function remplirChampsGh() {
+  const c = ghConfig();
+  document.getElementById("gh-proprio").value = c.owner;
+  document.getElementById("gh-depot").value = c.repo;
+  document.getElementById("gh-fichier").value = c.file;
+  document.getElementById("gh-jeton").value = c.token;
+  document.getElementById("gh-auto").checked = !!c.pullOpen;
+  document.getElementById("gh-sauvegarde-auto").checked = c.saveAuto !== false;
+}
+
+function b64e(t) {
+  const u = new TextEncoder().encode(t);
+  let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function b64d(t) {
+  const b = atob(t);
+  const u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return new TextDecoder().decode(u);
+}
+
+function statutGh(msg) {
+  const el = document.getElementById("gh-statut");
+  el.textContent = msg;
+  el.classList.remove("cachee");
+}
+
+async function ghRecuperer(auto) {
+  const c = ghConfig();
+  if (!c.owner || !c.repo || !c.token) { if (!auto) statutGh("Renseignez le propriétaire, le dépôt et le jeton."); return; }
+  try {
+    const r = await fetch("https://api.github.com/repos/" + c.owner + "/" + c.repo + "/contents/" + encodeURIComponent(c.file), {
+      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json" },
+    });
+    if (r.status === 404) { if (!auto) statutGh("Fichier introuvable : envoyez d'abord une sauvegarde."); return; }
+    if (!r.ok) { if (!auto) statutGh("Échec de récupération (HTTP " + r.status + ")."); return; }
+    const j = await r.json();
+    if (auto && j.sha === c.dernierSha) return;
+    const donnees = JSON.parse(b64d(j.content));
+    const d = donnees && donnees.donnees !== undefined ? donnees.donnees : donnees;
+    if (!d || typeof d !== "object" || !Array.isArray(d.items)) { if (!auto) statutGh("Sauvegarde illisible."); return; }
+    state = {
+      items: d.items,
+      prix: Object.assign(prixDefaut(), d.prix || {}),
+      profil: d.profil === "femme" ? "femme" : "homme",
+    };
+    sauvegarder();
+    c.dernierSha = j.sha;
+    c.dernierContenu = j.content;
+    ghSauverConfig(c);
+    rendreConso();
+    remplirReglages();
+    if (!auto) statutGh("Sauvegarde récupérée (" + state.items.length + " consommations).");
+  } catch (e) {
+    if (!auto) statutGh("Échec de récupération : vérifiez la connexion et le jeton.");
+  }
+}
+
+async function ghEnvoyer(auto) {
+  const c = ghConfig();
+  if (!c.owner || !c.repo || !c.token) { if (!auto) statutGh("Renseignez le propriétaire, le dépôt et le jeton."); return; }
+  if (auto && c.saveAuto === false) return;
+  const contenu = b64e(JSON.stringify(state, null, 2));
+  if (auto && c.dernierContenu === contenu) return;
+  try {
+    let sha = null;
+    const r = await fetch("https://api.github.com/repos/" + c.owner + "/" + c.repo + "/contents/" + encodeURIComponent(c.file), {
+      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json" },
+    });
+    if (r.ok) { const j = await r.json(); sha = j.sha; }
+    const put = await fetch("https://api.github.com/repos/" + c.owner + "/" + c.repo + "/contents/" + encodeURIComponent(c.file), {
+      method: "PUT",
+      headers: { Authorization: "Bearer " + c.token, Accept: "application/vnd.github+json" },
+      body: JSON.stringify({
+        message: "Sauvegarde " + APP + " " + APPV + " (" + new Date().toISOString() + ")",
+        content: contenu,
+        sha: sha,
+      }),
+    });
+    if (!put.ok) { if (!auto) statutGh("Échec d'envoi (HTTP " + put.status + ")."); return; }
+    const pj = await put.json();
+    c.dernierSha = pj.content ? pj.content.sha : sha;
+    c.dernierContenu = contenu;
+    ghSauverConfig(c);
+    if (!auto) statutGh("Sauvegarde envoyée.");
+  } catch (e) {
+    if (!auto) statutGh("Échec d'envoi : vérifiez la connexion et le jeton.");
+  }
+}
+
+/* ---------- Indicateur hors ligne ---------- */
+
+function majEtatConnexion() {
+  const el = document.getElementById("pied-connexion");
+  if (el) el.style.display = navigator.onLine ? "none" : "inline";
+}
+
+/* ---------- Carte « Mise à jour effectuée » ---------- */
+
+async function majCarte() {
+  let cible = "nouvelle version";
+  let notes = "Rechargez l'application pour appliquer la mise à jour.";
+  try {
+    const r = await fetch("sw.js?v=" + Date.now());
+    const t = await r.text();
+    const cache = /CACHE\s*=\s*"([^"]+)"/.exec(t);
+    if (cache) { const v = /([0-9]+\.[0-9]+\.[0-9]+)/.exec(cache[1]); if (v) cible = v[1]; }
+    const nt = /NOTES\s*=\s*"([^"]*)"/.exec(t);
+    if (nt) notes = nt[1];
+  } catch (e) { /* hors ligne : texte de repli */ }
+  document.getElementById("upFrom").textContent = APPV;
+  document.getElementById("upTo").textContent = cible;
+  document.getElementById("upNotes").textContent = notes;
+  document.getElementById("upCard").style.display = "flex";
+}
+
+/* ---------- Réglages ---------- */
+
+function remplirReglages() {
+  remplirChampsGh();
+  document.getElementById("profil").value = state.profil;
+  for (const t of TYPES) {
+    const el = document.getElementById("prix-" + t.id);
+    if (el) el.value = String(state.prix[t.id] !== undefined ? state.prix[t.id] : t.prix);
+  }
+}
+
+function lireReglages() {
+  lireChampsGh();
+  state.profil = document.getElementById("profil").value === "femme" ? "femme" : "homme";
+  for (const t of TYPES) {
+    const el = document.getElementById("prix-" + t.id);
+    if (el) {
+      const v = Number(el.value);
+      if (v >= 0) state.prix[t.id] = v;
+    }
+  }
+  sauvegarder();
+}
+
+function ouvrirReglages() {
+  remplirReglages();
+  document.getElementById("apropos").textContent = APP + " · version " + APPV + " · application web progressive.";
+  document.getElementById("modal-reglages").classList.add("open");
+}
+
+function fermerReglages() {
+  lireReglages();
+  document.getElementById("modal-reglages").classList.remove("open");
+}
+
+/* ---------- Événements ---------- */
+
+function brancherEvenements() {
+  document.getElementById("btn-reglages").onclick = ouvrirReglages;
+  document.getElementById("btn-fermer-reglages").onclick = fermerReglages;
+  document.getElementById("modal-reglages").addEventListener("click", (e) => { if (e.target.id === "modal-reglages") fermerReglages(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerReglages(); });
+
+  for (const b of document.querySelectorAll("#choix-theme button")) {
+    b.onclick = () => { themeMode = b.dataset.themePref; localStorage.setItem(THEME_KEY, themeMode); appliquerTheme(); };
+  }
+
+  for (const b of document.querySelectorAll(".nav button")) b.onclick = () => allerVue(b.dataset.vue);
+
+  for (const b of document.querySelectorAll("[data-periode]")) b.onclick = () => { periodeStats = b.dataset.periode; rendreStats(); };
+  for (const b of document.querySelectorAll("[data-metrique]")) b.onclick = () => { metriqueStats = b.dataset.metrique; rendreStats(); };
+
+  document.getElementById("liste-conso").addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
+    if (!btn) return;
+    const carte = btn.closest(".conso");
+    if (!carte) return;
+    if (btn.dataset.action === "modifier") modifierConso(carte.getAttribute("data-id"));
+    else if (btn.dataset.action === "supprimer") supprimerConso(carte.getAttribute("data-id"));
+  });
+
+  document.getElementById("f-type").addEventListener("change", () => {
+    remplirContenances();
+    document.getElementById("f-degre").value = String(typeParId(document.getElementById("f-type").value).degre);
+  });
+  document.getElementById("f-cl").addEventListener("change", majChampLibre);
+  document.getElementById("btn-valider").onclick = soumettreConso;
+  document.getElementById("btn-annuler").onclick = () => { editionId = null; remplirFormulaire(null); allerVue("conso"); };
+
+  document.getElementById("btn-gh-envoyer").onclick = () => ghEnvoyer(false);
+  document.getElementById("btn-gh-recuperer").onclick = () => ghRecuperer(false);
+  for (const id of ["gh-proprio", "gh-depot", "gh-fichier", "gh-jeton"]) {
+    document.getElementById(id).addEventListener("change", lireChampsGh);
+  }
+  document.getElementById("gh-auto").addEventListener("change", lireChampsGh);
+  document.getElementById("gh-sauvegarde-auto").addEventListener("change", lireChampsGh);
+
+  document.getElementById("btn-export").onclick = exporterSauvegarde;
+  document.getElementById("btn-import").addEventListener("change", (ev) => {
+    const f = ev.target && ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => { importerSauvegarde(String(fr.result)); ev.target.value = ""; };
+    fr.readAsText(f);
+  });
+
+  document.getElementById("btn-raz").onclick = () => {
+    if (!confirm("Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?")) return;
+    localStorage.removeItem(DATA_KEY);
+    localStorage.removeItem(GH_KEY);
+    state = { items: [], prix: prixDefaut(), profil: "homme" };
+    editionId = null;
+    sauvegarder();
+    remplirFormulaire(null);
+    rendreConso();
+    toast("Données effacées.");
+  };
+
+  document.getElementById("upLater").onclick = () => { document.getElementById("upCard").style.display = "none"; };
+  document.getElementById("upBtn").onclick = () => location.reload();
+
+  window.addEventListener("online", () => { majEtatConnexion(); toast("Connexion rétablie."); });
+  window.addEventListener("offline", () => { majEtatConnexion(); toast("Connexion perdue. Les saisies restent enregistrées sur cet appareil."); });
+}
+
+/* ---------- Amorçage ---------- */
+
+chargerDonnees();
+appliquerTheme();
+remplirTypes();
+remplirContenances();
+remplirFormulaire(null);
+brancherEvenements();
+majEtatConnexion();
+document.getElementById("pied").innerHTML = APP + " · version " + APPV + '<span id="pied-connexion" style="display:' + (navigator.onLine ? "none" : "inline") + '"> · hors ligne</span>';
+
+/* Vue demandée par l'URL (raccourcis d'application). */
+(function () {
+  const p = new URLSearchParams(location.search);
+  const vue = p.get("vue");
+  if (vue === "ajouter" || vue === "stats") vueActive = vue;
+})();
+allerVue(vueActive);
+
+/* Récupération automatique à l'ouverture si l'option est cochée. */
+(async () => {
+  try {
+    const c = ghConfig();
+    if (c.pullOpen && c.token) await ghRecuperer(true);
+  } catch (e) { /* silencieux */ }
+})();
+
+/* Sauvegarde GitHub automatique toutes les 5 minutes si l'option est cochée. */
+setInterval(() => { ghEnvoyer(true); }, 300000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) ghEnvoyer(true); });
+
+/* Service worker et carte de mise à jour. */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js?v=" + APPV).then((reg) => {
+    reg.addEventListener("updatefound", () => {
+      const n = reg.installing;
+      if (!n) return;
+      n.addEventListener("statechange", () => {
+        if (n.state === "installed" && navigator.serviceWorker.controller) majCarte();
+      });
+    });
+  }).catch(() => {});
+}
