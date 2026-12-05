@@ -26,12 +26,20 @@
    type (demi, pinte, verre de vin, shot, bouteille) affichées en puces
    et dans le sélecteur, et bouton Répéter sur chaque consommation du
    journal pour la dupliquer à la date du jour en un seul geste. */
+/* v1.0.6 : harmonisation et suivi enrichi : assistant IA (Mistral AI ou
+   Gemini), export CSV et calendrier (.ics), bilan hebdomadaire par
+   notification, alerte de seuil proche, journées sans alcool déclarées,
+   badges de jalons (7, 30, 90 jours), tendance sur quatre semaines et
+   jour le plus fréquent, vue annuelle des douze mois, prix réellement
+   payé en option, suppression avec annulation, seuils personnalisés et
+   premier jour de la semaine paramétrable (lundi ou dimanche). */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.5";
+const APPV = "1.0.6";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
+const IA_KEY = "suivi-alcool-ia";
 const FICHIER_DEFAUT = "suivi-alcool.json";
 
 /* ---------- Types d'alcool, contenances, prix moyens ---------- */
@@ -67,6 +75,28 @@ const PRESETS = {
    semaine au-delà desquels la consommation devient à risque. */
 const SEUILS = { homme: { jour: 3, semaine: 21 }, femme: { jour: 2, semaine: 14 } };
 
+/* Seuil actif du profil courant (v1.0.6) : repères OMS par défaut, ou
+   seuils personnalisés si le profil « perso » est choisi dans les Réglages. */
+function seuilActif() {
+  if (state.profil === "perso" && state.seuils && state.seuils.jour > 0 && state.seuils.semaine > 0) {
+    return { jour: state.seuils.jour, semaine: state.seuils.semaine };
+  }
+  return SEUILS[state.profil === "femme" ? "femme" : "homme"];
+}
+
+/* Premier jour de la semaine paramétrable (v1.0.6) : lundi par défaut. */
+const JOURS_SEMAINE = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+function debutSemaineDimanche() { return state.debutSemaine === "dimanche"; }
+function entetesSemaine() { return debutSemaineDimanche() ? ["S", "L", "M", "M", "J", "V", "S"] : ["L", "M", "M", "J", "V", "S", "D"]; }
+
+/* Date ISO du premier jour de la semaine civile en cours. */
+function debutSemaineIso() {
+  const d = new Date();
+  const dec = debutSemaineDimanche() ? d.getDay() : (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - dec);
+  return isoDate(d);
+}
+
 /* Unité d'alcool = 10 g d'alcool pur ; densité de l'éthanol 0,789 g/ml. */
 function unitesPour(cl, degre, qte) {
   return (qte || 1) * cl * (degre / 100) * 0.789;
@@ -74,7 +104,7 @@ function unitesPour(cl, degre, qte) {
 
 /* ---------- État ---------- */
 
-var state = { items: [], prix: {}, profil: "homme" };
+var state = { items: [], prix: {}, profil: "homme", objectif: null, seuils: null, debutSemaine: "lundi", jourSans: [], bilanAuto: true };
 let vueActive = "conso";
 var editionId = null;
 var moisCal = null;
@@ -87,23 +117,34 @@ function prixDefaut() {
   return p;
 }
 
+/* Reconstruction complète de l'état depuis des données sauvegardées,
+   locales ou distantes (v1.0.6 : champs étendus, valeurs par défaut sûres). */
+function etatDepuis(v) {
+  return {
+    items: Array.isArray(v.items) ? v.items : [],
+    prix: Object.assign(prixDefaut(), v.prix || {}),
+    profil: v.profil === "femme" ? "femme" : v.profil === "perso" ? "perso" : "homme",
+    objectif: v.objectif > 0 ? v.objectif : null,
+    seuils: v.seuils && v.seuils.jour > 0 && v.seuils.semaine > 0 ? { jour: Number(v.seuils.jour), semaine: Number(v.seuils.semaine) } : null,
+    debutSemaine: v.debutSemaine === "dimanche" ? "dimanche" : "lundi",
+    jourSans: Array.isArray(v.jourSans) ? v.jourSans.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [],
+    bilanAuto: v.bilanAuto === false ? false : true,
+  };
+}
+
 function chargerDonnees() {
   try {
     const v = JSON.parse(localStorage.getItem(DATA_KEY));
-    if (v && typeof v === "object" && Array.isArray(v.items)) {
-      state = {
-        items: v.items,
-        prix: Object.assign(prixDefaut(), v.prix || {}),
-        profil: v.profil === "femme" ? "femme" : "homme",
-        objectif: v.objectif > 0 ? v.objectif : null,
-      };
-    }
+    if (v && typeof v === "object" && Array.isArray(v.items)) state = etatDepuis(v);
   } catch (e) { /* stockage illisible : repli silencieux sur l'état vide */ }
 }
 
 function sauvegarder() { localStorage.setItem(DATA_KEY, JSON.stringify(state)); }
 
+/* Coût d'une consommation : prix réellement payé si renseigné (v1.0.6),
+   sinon prix moyen du litre du type. */
 function coutPour(item) {
+  if (item && item.prixPaye > 0) return item.prixPaye;
   const p = state.prix[item.type] !== undefined ? state.prix[item.type] : typeParId(item.type).prix;
   return (item.qte || 1) * item.cl / 100 * p;
 }
@@ -124,10 +165,35 @@ function appliquerTheme() {
 
 function toast(msg) {
   const t = document.getElementById("toast");
+  t.innerHTML = "";
   t.textContent = msg;
+  t.classList.remove("action");
   t.classList.add("open");
   clearTimeout(toast._h);
   toast._h = setTimeout(() => t.classList.remove("open"), 2600);
+}
+
+/* Toast avec action (v1.0.6) : message et bouton (annulation de suppression). */
+function toastAnnulable(msg, libelle, action) {
+  const t = document.getElementById("toast");
+  t.innerHTML = "";
+  const s = document.createElement("span");
+  s.textContent = msg;
+  t.appendChild(s);
+  const b = document.createElement("button");
+  b.textContent = libelle;
+  b.onclick = () => {
+    clearTimeout(toast._h);
+    t.classList.remove("open");
+    t.classList.remove("action");
+    t.innerHTML = "";
+    action();
+  };
+  t.appendChild(b);
+  t.classList.add("open");
+  t.classList.add("action");
+  clearTimeout(toast._h);
+  toast._h = setTimeout(() => { t.classList.remove("open"); t.classList.remove("action"); t.innerHTML = ""; }, 5000);
 }
 
 /* ---------- Dates ---------- */
@@ -151,12 +217,12 @@ function totalItems(filtre) {
 }
 
 function consoDuJour() { const auj = isoDate(new Date()); return totalItems((it) => it.date === auj); }
+/* Semaine civile en cours (v1.0.6) : du premier jour de la semaine
+   paramétrable à aujourd'hui. */
 function consoSemaine() {
-  const refs = [];
-  const d = new Date();
-  for (let i = 6; i >= 0; i--) { const j = new Date(d); j.setDate(d.getDate() - i); refs.push(isoDate(j)); }
-  const s = new Set(refs);
-  return totalItems((it) => s.has(it.date));
+  const debut = debutSemaineIso();
+  const auj = isoDate(new Date());
+  return totalItems((it) => it.date >= debut && it.date <= auj);
 }
 
 /* ---------- Jours sans alcool (v1.0.4) ---------- */
@@ -263,10 +329,12 @@ function remplirFormulaire(item) {
     majChampLibre();
     document.getElementById("f-degre").value = String(item.degre);
     document.getElementById("f-qte").value = String(item.qte || 1);
+    document.getElementById("f-prix").value = item.prixPaye > 0 ? String(item.prixPaye) : "";
   } else {
     document.getElementById("f-cl-libre").value = "";
     document.getElementById("f-degre").value = String(TYPES[0].degre);
     document.getElementById("f-qte").value = "1";
+    document.getElementById("f-prix").value = "";
   }
   document.getElementById("titre-ajout").textContent = item ? "Modifier la consommation" : "Nouvelle consommation";
   document.getElementById("btn-valider").textContent = item ? "Enregistrer" : "Ajouter";
@@ -286,16 +354,18 @@ function soumettreConso() {
   const cl = lireCl();
   const degre = Number(document.getElementById("f-degre").value);
   const qte = Number(document.getElementById("f-qte").value);
+  const prixPaye = Number(document.getElementById("f-prix").value);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Choisissez une date valide."); return; }
   if (!(cl > 0 && cl <= 5000)) { toast("Choisissez une contenance valide."); return; }
   if (!(degre > 0 && degre <= 90)) { toast("Choisissez un degré valide (0,5 à 90)."); return; }
   if (!(qte >= 1 && qte <= 50)) { toast("Choisissez une quantité valide."); return; }
+  if (prixPaye < 0 || prixPaye > 10000) { toast("Prix payé invalide."); return; }
   if (editionId) {
     const it = state.items.find((x) => x.id === editionId);
-    if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; }
+    if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; it.prixPaye = prixPaye > 0 ? prixPaye : null; }
     toast("Consommation corrigée.");
   } else {
-    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte });
+    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte, prixPaye: prixPaye > 0 ? prixPaye : null });
     toast("Consommation ajoutée (" + unitesPour(cl, degre, qte).toFixed(1).replace(".", ",") + " unités).");
   }
   editionId = null;
@@ -312,15 +382,26 @@ function modifierConso(id) {
   allerVue("ajouter");
 }
 
+/* Suppression avec annulation (v1.0.6) : la consommation est retirée
+   immédiatement et rétablissable depuis le toast pendant quelques secondes. */
+var derniereSupprimee = null;
+
 function supprimerConso(id) {
   const it = state.items.find((x) => x.id === id);
   if (!it) return;
-  if (!confirm("Supprimer cette consommation du " + dateFr(it.date) + " ?")) return;
   state.items = state.items.filter((x) => x.id !== id);
   if (editionId === id) { editionId = null; remplirFormulaire(null); }
   sauvegarder();
   rendreConso();
-  toast("Consommation supprimée.");
+  derniereSupprimee = { item: it };
+  toastAnnulable("Consommation supprimée.", "Annuler", () => {
+    if (!derniereSupprimee) return;
+    state.items.push(derniereSupprimee.item);
+    derniereSupprimee = null;
+    sauvegarder();
+    rendreConso();
+    toast("Consommation rétablie.");
+  });
 }
 
 /* Duplication (v1.0.5) : répète une consommation du journal en un seul
@@ -328,13 +409,59 @@ function supprimerConso(id) {
 function repeterConso(id) {
   const it = state.items.find((x) => x.id === id);
   if (!it) return;
-  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1 });
+  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1, prixPaye: it.prixPaye > 0 ? it.prixPaye : null });
   sauvegarder();
   rendreConso();
   toast("Consommation répétée (aujourd'hui, " + fmt1(unitesPour(it.cl, it.degre, it.qte || 1)) + " unités).");
 }
 
 /* ---------- Rendu : journal ---------- */
+
+/* Journée sans alcool déclarée (v1.0.6) : intention marquée pour le jour,
+   tenue tant qu'aucune consommation n'est enregistrée ce jour-là. */
+function jourSansDeclaree() {
+  const auj = isoDate(new Date());
+  return state.jourSans.indexOf(auj) >= 0;
+}
+
+function declarerJourSans() {
+  const auj = isoDate(new Date());
+  if (consoDuJour().unites > 0) { toast("Une consommation est déjà enregistrée aujourd'hui."); return; }
+  if (state.jourSans.indexOf(auj) >= 0) return;
+  state.jourSans.push(auj);
+  sauvegarder();
+  rendreConso();
+  toast("Journée sans alcool déclarée. Continuez ainsi.");
+}
+
+/* Journées déclarées et tenues : déclarations sans consommation ce jour-là. */
+function jourSansTenues() {
+  const avec = datesAvecConso();
+  let n = 0;
+  for (const d of state.jourSans) if (!avec.has(d)) n++;
+  return n;
+}
+
+function rendreJourSans() {
+  const bloc = document.getElementById("bloc-jour-sans");
+  const auj = isoDate(new Date());
+  const avecAuj = consoDuJour().unites > 0;
+  const declaree = state.jourSans.indexOf(auj) >= 0;
+  if (avecAuj && declaree) {
+    bloc.className = "comparatif niv-rouge";
+    bloc.innerHTML = "<b>Objectif du jour non tenu</b><span>Une consommation est enregistrée aujourd'hui malgré la journée déclarée sans alcool.</span>";
+  } else if (declaree) {
+    bloc.className = "comparatif niv-vert";
+    bloc.innerHTML = "<b>Journée sans alcool déclarée</b><span>Aucune consommation enregistrée aujourd'hui : objectif tenu pour l'instant.</span>";
+  } else if (avecAuj) {
+    bloc.className = "comparatif cachee";
+    bloc.innerHTML = "";
+  } else {
+    bloc.className = "comparatif niv-neutre";
+    bloc.innerHTML = "<b>Objectif du jour</b><span>Marquez votre intention : déclarer une journée sans alcool engage à n'enregistrer aucune consommation aujourd'hui.</span>" +
+      '<button id="btn-jour-sans" class="btn-sec" style="margin-top:10px">Déclarer une journée sans alcool</button>';
+  }
+}
 
 function echapper(t) {
   return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -353,6 +480,26 @@ function rendreConso() {
   const rec = recordJoursSans();
   document.getElementById("mot-record").textContent = "Record : " + rec + (rec > 1 ? " jours" : " jour");
   document.getElementById("mot-7j").textContent = joursSans7() + "/7";
+  /* Badges de jalons (v1.0.6) : 7, 30 et 90 jours sans alcool, décernés sur
+     le record ; le record en cours est mis en avant. */
+  const serie = serieJoursSans();
+  document.getElementById("mot-badges").innerHTML = [7, 30, 90].map((j) =>
+    '<span class="badge' + (rec >= j ? " act" : "") + '">' + j + " jours" + (rec >= j ? " ✓" : "") + "</span>"
+  ).join("") + (rec > 0 && serie >= rec ? '<span class="badge act">Record en cours</span>' : "");
+  /* Alerte de seuil (v1.0.6) : bandeau à partir de 80 % du seuil hebdomadaire. */
+  const seuils = seuilActif();
+  const alerte = document.getElementById("alerte-seuil");
+  if (sem.unites >= seuils.semaine * 0.8) {
+    alerte.className = "alerte " + (sem.unites >= seuils.semaine ? "niv-rouge" : "niv-orange");
+    alerte.innerHTML = sem.unites >= seuils.semaine
+      ? "<b>Seuil de repère dépassé</b><span>" + fmt1(sem.unites) + " unités cette semaine, seuil à " + fmtAxe(seuils.semaine) + ".</span>"
+      : "<b>Attention : seuil proche</b><span>" + fmt1(sem.unites) + " unités cette semaine, seuil à " + fmtAxe(seuils.semaine) + ".</span>";
+  } else {
+    alerte.className = "alerte cachee";
+    alerte.innerHTML = "";
+  }
+  /* Journée sans alcool déclarée (v1.0.6). */
+  rendreJourSans();
   const liste = document.getElementById("liste-conso");
   const items = state.items.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
   if (!items.length) {
@@ -391,8 +538,11 @@ function seriesPeriode(periode) {
   const today = new Date();
   const buckets = [];
   if (periode === "semaine") {
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(today); d.setDate(today.getDate() - i);
+    /* Semaine civile (v1.0.6) : du premier jour de la semaine paramétrable
+       à aujourd'hui. */
+    const d0 = new Date(debutSemaineIso() + "T00:00:00");
+    const auj = new Date();
+    for (let d = new Date(d0); d <= auj; d.setDate(d.getDate() + 1)) {
       buckets.push({ key: isoDate(d), label: pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) });
     }
   } else if (periode === "mois") {
@@ -501,19 +651,49 @@ function niveauComparatif(unites, seuil) {
   return { cls: "niv-rouge", texte: "Nettement au-delà du seuil de repère : risque élevé." };
 }
 
+/* Tendance (v1.0.6) : moyenne des unités des quatre dernières semaines
+   civiles complètes, comparée à la semaine en cours. */
+function tendanceSemaine() {
+  const debut = new Date(debutSemaineIso() + "T00:00:00");
+  let somme = 0;
+  for (let s = 1; s <= 4; s++) {
+    const fin = new Date(debut); fin.setDate(debut.getDate() - 1 - (s - 1) * 7);
+    const deb = new Date(debut); deb.setDate(debut.getDate() - s * 7);
+    const f = isoDate(fin), d2 = isoDate(deb);
+    somme += totalItems((it) => it.date >= d2 && it.date <= f).unites;
+  }
+  const moyenne = somme / 4;
+  const uSem = consoSemaine().unites;
+  const ecart = moyenne > 0 ? ((uSem - moyenne) / moyenne) * 100 : (uSem > 0 ? 100 : 0);
+  return { moyenne, ecart };
+}
+
+/* Jour de la semaine le plus fréquent (v1.0.6), sur tout l'historique. */
+function jourPlusFrequent() {
+  const compte = new Array(7).fill(0); /* indice 0 = lundi */
+  for (const it of state.items) {
+    const d = new Date(it.date + "T00:00:00");
+    compte[(d.getDay() + 6) % 7] += 1;
+  }
+  let max = 0, idx = 0;
+  for (let i = 0; i < 7; i++) if (compte[i] > max) { max = compte[i]; idx = i; }
+  if (max <= 0) return { texte: "aucune consommation enregistrée", jour: null };
+  return { texte: JOURS_SEMAINE[idx] + " (" + max + " consommation" + (max > 1 ? "s" : "") + ")", jour: JOURS_SEMAINE[idx] };
+}
+
 function rendreStats() {
   const s = seriesPeriode(periodeStats);
   for (const b of document.querySelectorAll("[data-periode]")) b.classList.toggle("act", b.dataset.periode === periodeStats);
   for (const b of document.querySelectorAll("[data-metrique]")) b.classList.toggle("act", b.dataset.metrique === metriqueStats);
   const cumul = metriqueStats === "unites" ? s.cumulUnites : s.cumulCout;
-  const seuil = periodeStats === "semaine" && metriqueStats === "unites" ? SEUILS[state.profil].semaine : null;
+  const seuil = periodeStats === "semaine" && metriqueStats === "unites" ? seuilActif().semaine : null;
   const objSem = periodeStats === "semaine" && metriqueStats === "unites" && state.objectif > 0 ? state.objectif : null;
   document.getElementById("graph").innerHTML = graphSvg(cumul, s.labels, seuil, metriqueStats === "unites" ? "unités" : "euros", objSem);
   const totalUnites = s.cumulUnites[s.cumulUnites.length - 1];
   const totalCout = s.cumulCout[s.cumulCout.length - 1];
   document.getElementById("stats-unites").textContent = fmt1(totalUnites) + " unités";
   document.getElementById("stats-cout").textContent = fmt2(totalCout) + " €";
-  const seuilSemaine = SEUILS[state.profil].semaine;
+  const seuilSemaine = seuilActif().semaine;
   const sem = seriesPeriode("semaine");
   const uSem = sem.cumulUnites[sem.cumulUnites.length - 1];
   const niv = niveauComparatif(uSem, seuilSemaine);
@@ -521,7 +701,7 @@ function rendreStats() {
   comp.className = "comparatif " + niv.cls;
   comp.innerHTML =
     "<b>" + fmt1(uSem) + " unités cette semaine</b>" +
-    "<span>Seuil de repère (profil " + state.profil + ") : " + seuilSemaine + " unités par semaine, " + SEUILS[state.profil].jour + " par jour.</span>" +
+    "<span>Seuil de repère (profil " + (state.profil === "perso" ? "personnalisé" : state.profil) + ") : " + fmtAxe(seuilSemaine) + " unités par semaine, " + fmtAxe(seuilActif().jour) + " par jour.</span>" +
     "<span>" + niv.texte + "</span>";
   const blocObj = document.getElementById("bloc-objectif");
   if (state.objectif > 0) {
@@ -540,6 +720,16 @@ function rendreStats() {
     blocObj.classList.add("cachee");
     blocObj.className = "comparatif cachee";
   }
+  /* Tendance et repères de rythme (v1.0.6). */
+  const tendance = tendanceSemaine();
+  const jourFreq = jourPlusFrequent();
+  document.getElementById("bloc-tendance").className = "comparatif niv-neutre";
+  document.getElementById("bloc-tendance").innerHTML =
+    "<b>Tendance</b>" +
+    "<span>Cette semaine : " + fmt1(uSem) + " unités · Moyenne des 4 dernières semaines : " + fmt1(tendance.moyenne) + " unités (" +
+    (tendance.ecart > 10 ? "en hausse" : tendance.ecart < -10 ? "en baisse" : "stable") + ").</span>" +
+    "<span>Jour le plus fréquent : " + jourFreq.texte + ".</span>" +
+    "<span>Journées sans alcool déclarées et tenues : " + jourSansTenues() + ".</span>";
 }
 
 /* ---------- Rendu : calendrier ---------- */
@@ -548,7 +738,7 @@ function rendreStats() {
    2 sous le repère, 3 au-delà, 4 nettement au-delà. */
 function niveauJour(unites) {
   if (unites <= 0) return 0;
-  const seuil = SEUILS[state.profil].jour;
+  const seuil = seuilActif().jour;
   const r = unites / seuil;
   if (r <= 0.5) return 1;
   if (r <= 1) return 2;
@@ -565,7 +755,8 @@ function rendreCalendrier() {
   const auj = new Date();
   const ref = moisCal || { an: auj.getFullYear(), mois: auj.getMonth() };
   const nbJours = new Date(ref.an, ref.mois + 1, 0).getDate();
-  const decal = (new Date(ref.an, ref.mois, 1).getDay() + 6) % 7; /* lundi = 0 */
+  const decal = debutSemaineDimanche() ? new Date(ref.an, ref.mois, 1).getDay() : (new Date(ref.an, ref.mois, 1).getDay() + 6) % 7;
+  document.getElementById("cal-entetes").innerHTML = entetesSemaine().map((j) => "<span>" + j + "</span>").join("");
   document.getElementById("cal-mois").textContent = MOIS_LONGS[ref.mois] + " " + ref.an;
   const avec = datesAvecConso();
   const aujIso = isoDate(auj);
@@ -595,17 +786,54 @@ function naviguerMois(delta) {
   rendreCalendrier();
 }
 
+/* Vue annuelle (v1.0.6) : douze mini-calendriers colorés selon le repère
+   quotidien, pour relire l'année d'un coup d'œil. */
+var anneeCal = null;
+
+function rendreAnnee() {
+  const auj = new Date();
+  const an = anneeCal || auj.getFullYear();
+  document.getElementById("an-titre").textContent = String(an);
+  const avec = datesAvecConso();
+  const aujIso = isoDate(auj);
+  const premierIso = avec.size ? Array.from(avec).sort()[0] : null;
+  let html = "";
+  for (let m = 0; m < 12; m++) {
+    const nbJours = new Date(an, m + 1, 0).getDate();
+    const decal = debutSemaineDimanche() ? new Date(an, m, 1).getDay() : (new Date(an, m, 1).getDay() + 6) % 7;
+    html += '<div class="an-mois"><b>' + MOIS_COURTS[m] + '</b><div class="an-cell-grille">';
+    for (let i = 0; i < decal; i++) html += '<i class="an-jour vid"></i>';
+    for (let j = 1; j <= nbJours; j++) {
+      const cle = an + "-" + pad2(m + 1) + "-" + pad2(j);
+      const t = totalItems((it) => it.date === cle);
+      const niv = niveauJour(t.unites);
+      const sans = t.unites <= 0 && cle <= aujIso && premierIso && cle >= premierIso;
+      html += '<i class="an-jour' + (niv > 0 ? " cal-" + niv : sans ? " cal-sans" : "") + '" title="' + dateFr(cle) +
+        (t.unites > 0 ? " : " + fmt1(t.unites) + " unités" : sans ? " : sans consommation" : "") + '"></i>';
+    }
+    html += "</div></div>";
+  }
+  document.getElementById("an-grille").innerHTML = html;
+}
+
+function naviguerAnnee(delta) {
+  const auj = new Date();
+  anneeCal = (anneeCal || auj.getFullYear()) + delta;
+  rendreAnnee();
+}
+
 /* ---------- Navigation ---------- */
 
 function allerVue(vue) {
   vueActive = vue;
-  for (const v of ["conso", "ajouter", "stats", "calendrier"]) {
+  for (const v of ["conso", "ajouter", "stats", "calendrier", "ia"]) {
     document.getElementById("vue-" + v).classList.toggle("cachee", v !== vue);
   }
   for (const b of document.querySelectorAll(".nav button")) b.classList.toggle("act", b.dataset.vue === vue);
   if (vue === "conso") rendreConso();
   if (vue === "stats") rendreStats();
-  if (vue === "calendrier") rendreCalendrier();
+  if (vue === "calendrier") { rendreCalendrier(); rendreAnnee(); }
+  if (vue === "ia") rendreIa();
 }
 
 /* ---------- Export et import ---------- */
@@ -629,16 +857,238 @@ function importerSauvegarde(texte) {
   const donnees = data && data.donnees !== undefined ? data.donnees : data;
   if (!donnees || typeof donnees !== "object" || !Array.isArray(donnees.items)) { toast("Fichier illisible."); return; }
   if (!confirm("L'import remplace les données actuelles de cet appareil. Continuer ?")) return;
-  state = {
-    items: donnees.items,
-    prix: Object.assign(prixDefaut(), donnees.prix || {}),
-    profil: donnees.profil === "femme" ? "femme" : "homme",
-    objectif: donnees.objectif > 0 ? donnees.objectif : null,
-  };
+  state = etatDepuis(donnees);
   sauvegarder();
   rendreConso();
   remplirReglages();
   toast("Sauvegarde importée.");
+}
+
+/* ---------- Export CSV et calendrier (.ics) (v1.0.6) ---------- */
+
+function telecharger(contenu, type, nom) {
+  const blob = new Blob([contenu], { type: type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nom;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exporterCsv() {
+  const items = state.items.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const nl = "\r\n";
+  let t = "Date;Type;Contenance (cl);Degré;Verres;Unités;Coût (EUR);Prix payé (EUR)" + nl;
+  for (const it of items) {
+    t += [it.date, typeParId(it.type).nom, String(it.cl).replace(".", ","), String(it.degre).replace(".", ","),
+      String(it.qte || 1), fmt2(unitesItem(it)), fmt2(coutPour(it)), it.prixPaye > 0 ? fmt2(it.prixPaye) : ""].join(";") + nl;
+  }
+  telecharger(t, "text/csv;charset=utf-8", "suivi-alcool-consommations.csv");
+  toast("Export CSV téléchargé.");
+}
+
+function icsEchapper(t) {
+  return String(t == null ? "" : t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+
+function exporterIcs() {
+  const items = state.items.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const nl = "\r\n";
+  let t = "BEGIN:VCALENDAR" + nl + "VERSION:2.0" + nl + "PRODID:-//Suivi consommation alcool//FR" + nl + "CALSCALE:GREGORIAN" + nl;
+  for (const it of items) {
+    const d = String(it.date).replace(/-/g, "");
+    const fin = new Date(it.date + "T00:00:00"); fin.setDate(fin.getDate() + 1);
+    const df = fin.getFullYear() + pad2(fin.getMonth() + 1) + pad2(fin.getDate());
+    t += "BEGIN:VEVENT" + nl +
+      "UID:" + it.id + "@suivi-alcool" + nl +
+      "DTSTAMP:" + d + "T000000Z" + nl +
+      "DTSTART;VALUE=DATE:" + d + nl +
+      "DTEND;VALUE=DATE:" + df + nl +
+      "SUMMARY:" + icsEchapper(typeParId(it.type).nom + " : " + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "")) + nl +
+      "DESCRIPTION:" + icsEchapper(it.cl + " cl à " + fmt1(it.degre) + " %, " + (it.qte > 1 ? it.qte + " verres, " : "") + fmt2(coutPour(it)) + " EUR") + nl +
+      "END:VEVENT" + nl;
+  }
+  t += "END:VCALENDAR" + nl;
+  telecharger(t, "text/calendar;charset=utf-8", "suivi-alcool.ics");
+  toast("Calendrier (.ics) téléchargé.");
+}
+
+/* ---------- Assistant IA (v1.0.6) ---------- */
+
+function iaConfigDefaut() { return { provider: "mistral", key: "" }; }
+
+function iaConfig() {
+  try {
+    const v = JSON.parse(localStorage.getItem(IA_KEY));
+    return Object.assign(iaConfigDefaut(), v || {});
+  } catch (e) { return iaConfigDefaut(); }
+}
+
+function iaSauverConfig(c) { localStorage.setItem(IA_KEY, JSON.stringify(c)); }
+
+function remplirChampsIa() {
+  const c = iaConfig();
+  document.getElementById("ia-fournisseur").value = c.provider === "gemini" ? "gemini" : "mistral";
+  document.getElementById("ia-cle").value = c.key || "";
+  const st = document.getElementById("ia-statut");
+  st.textContent = "";
+  st.classList.add("cachee");
+}
+
+function lireChampsIa() {
+  iaSauverConfig({
+    provider: document.getElementById("ia-fournisseur").value === "gemini" ? "gemini" : "mistral",
+    key: document.getElementById("ia-cle").value.trim(),
+  });
+}
+
+/* Appel du fournisseur choisi : Mistral AI ou Gemini (schéma des autres
+   applications du projet). */
+async function iaRepondre(c, txt) {
+  let r, j;
+  if (c.provider === "gemini") {
+    r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(c.key), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: txt }] }] }),
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    j = await r.json();
+    return ((((j.candidates || [])[0] || {}).content || {}).parts || []).map((p) => p.text || "").join("");
+  }
+  r = await fetch("https://api.mistral.ai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + c.key },
+    body: JSON.stringify({ model: "mistral-small-latest", messages: [{ role: "user", content: txt }] }),
+  });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  j = await r.json();
+  return j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
+}
+
+async function iaTester() {
+  lireChampsIa();
+  const c = iaConfig();
+  const st = document.getElementById("ia-statut");
+  st.classList.remove("cachee");
+  if (!c.key) { st.textContent = "Renseignez la clé API."; return; }
+  st.textContent = "Test en cours…";
+  try {
+    await iaRepondre(c, "ping");
+    st.textContent = "Connexion " + (c.provider === "gemini" ? "Gemini" : "Mistral AI") + " réussie.";
+  } catch (e) {
+    st.textContent = "Échec : " + e.message;
+  }
+}
+
+/* Contexte envoyé avec chaque question : date, repères et totaux. */
+function iaContexte() {
+  const seuils = seuilActif();
+  const sem = consoSemaine();
+  const jour = consoDuJour();
+  const mois = totauxMois(new Date().getFullYear(), new Date().getMonth());
+  const serie = serieJoursSans();
+  const rec = recordJoursSans();
+  const tendance = tendanceSemaine();
+  const jourFreq = jourPlusFrequent();
+  const der = state.items.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 30).map((it) =>
+    it.date + " : " + typeParId(it.type).nom + ", " + it.cl + " cl à " + fmt1(it.degre) + " %, " + (it.qte > 1 ? it.qte + " verres, " : "") + fmt1(unitesItem(it)) + " unités"
+  );
+  return "Date du jour : " + isoDate(new Date()) +
+    "\nProfil : " + (state.profil === "perso" ? "personnalisé" : state.profil) + ", repères " + fmtAxe(seuils.jour) + " unité(s) par jour, " + fmtAxe(seuils.semaine) + " par semaine" +
+    "\nAujourd'hui : " + fmt1(jour.unites) + " unités, " + fmt2(jour.cout) + " EUR" +
+    "\nCette semaine : " + fmt1(sem.unites) + " unités, " + fmt2(sem.cout) + " EUR" +
+    "\nCe mois-ci : " + fmt1(mois.unites) + " unités, " + fmt2(mois.cout) + " EUR" +
+    "\nSérie de jours sans alcool : " + serie + " jour(s), record : " + rec +
+    "\nJours sans sur les 7 derniers jours : " + joursSans7() + "/7" +
+    (state.objectif > 0 ? "\nObjectif hebdomadaire : " + fmtAxe(state.objectif) + " unités maximum" : "") +
+    "\nMoyenne des 4 dernières semaines : " + fmt1(tendance.moyenne) + " unités" +
+    "\nJour le plus fréquent : " + jourFreq.texte +
+    "\nJournées sans alcool déclarées et tenues : " + jourSansTenues() +
+    "\nConsommations (30 dernières) :\n" + (der.length ? der.join("\n") : "aucune");
+}
+
+/* Vue de conversation : question, réponse, suggestions de questions. */
+const IA_SUGGESTIONS = [
+  "Bilan de ma semaine",
+  "Mes jours sans alcool",
+  "Où en est mon budget ?",
+  "Des conseils pour réduire ?",
+];
+
+function rendreIa() {
+  const msg = document.getElementById("ia-msg");
+  const c = iaConfig();
+  msg.classList.toggle("cachee", !!c.key);
+  msg.textContent = c.key ? "" : "Renseignez la clé API de l'assistant dans les Réglages.";
+  document.getElementById("ia-sugg").innerHTML = IA_SUGGESTIONS.map((s) =>
+    '<button type="button" data-sugg="' + echapper(s) + '">' + echapper(s) + "</button>"
+  ).join("");
+}
+
+async function iaPoser(question) {
+  const q = String(question || document.getElementById("ia-input").value || "").trim();
+  if (!q) return;
+  const c = iaConfig();
+  if (!c.key) { rendreIa(); toast("Renseignez la clé API de l'assistant dans les Réglages."); return; }
+  if (!question) document.getElementById("ia-input").value = "";
+  const bx = document.getElementById("ia-chat");
+  const qd = document.createElement("div");
+  qd.className = "ia-q";
+  qd.textContent = q;
+  const ad = document.createElement("div");
+  ad.className = "ia-r";
+  ad.textContent = "Réflexion…";
+  bx.appendChild(qd);
+  bx.appendChild(ad);
+  document.getElementById("ia-input").disabled = true;
+  const sys = "Assistant de suivi de la consommation d'alcool. Réponds en français, brièvement, à partir des données fournies, sans jamais poser de diagnostic ni donner d'avis médical.\n\n" + iaContexte() + "\n\nQuestion : " + q;
+  try {
+    ad.textContent = await iaRepondre(c, sys) || "(réponse vide)";
+  } catch (e) {
+    ad.textContent = "Échec : " + e.message;
+  }
+  document.getElementById("ia-input").disabled = false;
+  document.getElementById("ia-input").focus();
+}
+
+/* ---------- Bilan hebdomadaire par notification (v1.0.6) ---------- */
+
+const BILAN_KEY = "suivi-alcool-bilan";
+
+/* Total de la semaine civile précédant la semaine en cours. */
+function bilanPrecedent() {
+  const debut = new Date(debutSemaineIso() + "T00:00:00");
+  const fin = new Date(debut); fin.setDate(debut.getDate() - 1);
+  const deb = new Date(debut); deb.setDate(debut.getDate() - 7);
+  const f = isoDate(fin), d2 = isoDate(deb);
+  return totalItems((it) => it.date >= d2 && it.date <= f);
+}
+
+function verifierBilanHebdo() {
+  if (state.bilanAuto === false) return;
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  const d = new Date();
+  const premierJour = debutSemaineDimanche() ? d.getDay() === 0 : d.getDay() === 1;
+  if (!premierJour) return;
+  const auj = isoDate(d);
+  try {
+    if (localStorage.getItem(BILAN_KEY) === auj) return;
+    localStorage.setItem(BILAN_KEY, auj);
+  } catch (e) { return; }
+  const p = bilanPrecedent();
+  const seuils = seuilActif();
+  try {
+    new Notification("Bilan " + APP, { body: "Semaine écoulée : " + fmt1(p.unites) + " unités d'alcool (repère : " + fmtAxe(seuils.semaine) + " par semaine)." });
+  } catch (e) { /* silencieux */ }
+}
+
+function activerBilan() {
+  if (typeof Notification === "undefined" || Notification.permission === "granted") return;
+  try {
+    const p = Notification.requestPermission();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* silencieux */ }
 }
 
 /* ---------- Synchronisation GitHub (standard commun) ---------- */
@@ -711,12 +1161,7 @@ async function ghRecuperer(auto) {
     const donnees = JSON.parse(b64d(j.content));
     const d = donnees && donnees.donnees !== undefined ? donnees.donnees : donnees;
     if (!d || typeof d !== "object" || !Array.isArray(d.items)) { if (!auto) statutGh("Sauvegarde illisible."); return; }
-    state = {
-      items: d.items,
-      prix: Object.assign(prixDefaut(), d.prix || {}),
-      profil: d.profil === "femme" ? "femme" : "homme",
-      objectif: d.objectif > 0 ? d.objectif : null,
-    };
+    state = etatDepuis(d);
     sauvegarder();
     c.dernierSha = j.sha;
     c.dernierContenu = j.content;
@@ -791,8 +1236,14 @@ async function majCarte() {
 
 function remplirReglages() {
   remplirChampsGh();
+  remplirChampsIa();
   document.getElementById("profil").value = state.profil;
   document.getElementById("objectif").value = state.objectif > 0 ? String(state.objectif) : "";
+  document.getElementById("seuil-jour").value = state.seuils ? String(state.seuils.jour) : "";
+  document.getElementById("seuil-semaine").value = state.seuils ? String(state.seuils.semaine) : "";
+  document.getElementById("bloc-seuils").classList.toggle("cachee", state.profil !== "perso");
+  document.getElementById("debut-semaine").value = debutSemaineDimanche() ? "dimanche" : "lundi";
+  document.getElementById("bilan-auto").checked = state.bilanAuto !== false;
   for (const t of TYPES) {
     const el = document.getElementById("prix-" + t.id);
     if (el) el.value = String(state.prix[t.id] !== undefined ? state.prix[t.id] : t.prix);
@@ -801,9 +1252,16 @@ function remplirReglages() {
 
 function lireReglages() {
   lireChampsGh();
-  state.profil = document.getElementById("profil").value === "femme" ? "femme" : "homme";
+  lireChampsIa();
+  const p = document.getElementById("profil").value;
+  state.profil = p === "femme" || p === "perso" ? p : "homme";
+  const sj = Number(document.getElementById("seuil-jour").value);
+  const ss = Number(document.getElementById("seuil-semaine").value);
+  state.seuils = state.profil === "perso" && sj > 0 && ss > 0 ? { jour: sj, semaine: ss } : null;
   const obj = Number(document.getElementById("objectif").value);
   state.objectif = obj > 0 ? obj : null;
+  state.debutSemaine = document.getElementById("debut-semaine").value === "dimanche" ? "dimanche" : "lundi";
+  state.bilanAuto = document.getElementById("bilan-auto").checked !== false;
   for (const t of TYPES) {
     const el = document.getElementById("prix-" + t.id);
     if (el) {
@@ -879,6 +1337,35 @@ function brancherEvenements() {
   document.getElementById("gh-sauvegarde-auto").addEventListener("change", lireChampsGh);
 
   document.getElementById("btn-export").onclick = exporterSauvegarde;
+  document.getElementById("btn-export-csv").onclick = exporterCsv;
+  document.getElementById("btn-export-ics").onclick = exporterIcs;
+
+  /* Assistant IA (v1.0.6). */
+  document.getElementById("ia-envoyer").onclick = () => iaPoser();
+  document.getElementById("ia-input").addEventListener("keydown", (e) => { if (e.key === "Enter") iaPoser(); });
+  document.getElementById("ia-sugg").addEventListener("click", (e) => {
+    const s = e.target && e.target.dataset ? e.target.dataset.sugg : null;
+    if (s) iaPoser(s);
+  });
+  document.getElementById("ia-fournisseur").addEventListener("change", lireChampsIa);
+  document.getElementById("ia-cle").addEventListener("change", lireChampsIa);
+  document.getElementById("btn-ia-tester").onclick = iaTester;
+
+  /* Bilan hebdomadaire (v1.0.6). */
+  document.getElementById("bilan-auto").addEventListener("change", () => {
+    state.bilanAuto = document.getElementById("bilan-auto").checked !== false;
+    sauvegarder();
+    if (state.bilanAuto) activerBilan();
+  });
+
+  /* Journée sans alcool déclarée (v1.0.6) : délégation sur le bloc du journal. */
+  document.getElementById("bloc-jour-sans").addEventListener("click", (e) => {
+    if (e.target && e.target.id === "btn-jour-sans") declarerJourSans();
+  });
+
+  /* Vue annuelle (v1.0.6). */
+  document.getElementById("an-moins").onclick = () => naviguerAnnee(-1);
+  document.getElementById("an-plus").onclick = () => naviguerAnnee(1);
   document.getElementById("btn-import").addEventListener("change", (ev) => {
     const f = ev.target && ev.target.files && ev.target.files[0];
     if (!f) return;
@@ -891,8 +1378,9 @@ function brancherEvenements() {
     if (!confirm("Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?")) return;
     localStorage.removeItem(DATA_KEY);
     localStorage.removeItem(GH_KEY);
-    state = { items: [], prix: prixDefaut(), profil: "homme", objectif: null };
+    state = { items: [], prix: prixDefaut(), profil: "homme", objectif: null, seuils: null, debutSemaine: "lundi", jourSans: [], bilanAuto: true };
     editionId = null;
+    derniereSupprimee = null;
     sauvegarder();
     remplirFormulaire(null);
     rendreConso();
@@ -915,13 +1403,14 @@ remplirContenances();
 remplirFormulaire(null);
 brancherEvenements();
 majEtatConnexion();
+verifierBilanHebdo();
 document.getElementById("pied-version").textContent = APP + " · version " + APPV;
 
 /* Vue demandée par l'URL (raccourcis d'application). */
 (function () {
   const p = new URLSearchParams(location.search);
   const vue = p.get("vue");
-  if (vue === "ajouter" || vue === "stats" || vue === "calendrier") vueActive = vue;
+  if (vue === "ajouter" || vue === "stats" || vue === "calendrier" || vue === "ia") vueActive = vue;
 })();
 allerVue(vueActive);
 
