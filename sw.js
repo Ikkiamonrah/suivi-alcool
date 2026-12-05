@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.19";
-const NOTES = "Journal : l'heure de saisie d'une consommation s'affiche dans son bandeau, à la suite de la date (les consommations plus anciennes n'en affichent pas).";
+const CACHE = "suivi-alcool-1.0.20";
+const NOTES = "Formulaire : heure de consommation et contexte facultatifs. Statistiques : répartition par moment de la journée et par contexte. Calendrier : un clic sur un jour ouvre le résumé détaillé de la journée.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
