@@ -18,7 +18,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 - Suivi et motivation : série de jours sans alcool avec record personnel, badges de jalons (7, 30 et 90 jours), jours sans sur les 7 derniers jours, objectif hebdomadaire personnalisé avec progression dans les statistiques
 - Journées sans alcool déclarées d'un geste dans le journal : l'intention du jour est marquée, tenue tant qu'aucune consommation n'est enregistrée, et comptée dans les statistiques
 - Bilan hebdomadaire par notification locale : récapitulatif de la semaine écoulée à la première ouverture du premier jour de la semaine
-- Assistant IA (Mistral AI ou Google Gemini) : questions sur vos consommations et votre budget, réponses générées à partir de vos données locales, suggestions de questions rapides
+- Assistant IA (Mistral AI ou Google Gemini) : questions sur vos consommations et votre budget, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème, profil et prix moyens, seuils personnalisés, premier jour de la semaine, objectif, notifications, assistant IA, export et import JSON, export CSV et calendrier (.ics), synchronisation GitHub, réinitialisation
 - Application installable, fonctionne hors connexion, raccourcis d'application (Ajouter, Statistiques, Calendrier, IA)
 
@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.10 : onglet IA du bandeau affiché uniquement lorsqu'une clé API est renseignée dans les Réglages, raccourci d'application sans clé retombant sur le journal
 - 1.0.9 : statistiques complétées d'un graphique de répartition par type d'alcool : anneau avec légende sur la période active, en unités ou en euros
-- 1.0.8 : bouton Importer une sauvegarde aligné visuellement sur les autres boutons de sauvegarde : rangée de type bouton identique aux trois exports, champ fichier masqué déclenché par programmation
 
 ## Installation
 
