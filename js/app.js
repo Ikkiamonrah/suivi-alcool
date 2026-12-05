@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.25 : nouveau menu Conseil entre Calendrier et IA : un conseil
+   pour réduire sa consommation d'alcool ou découvrir un bienfait de
+   la réduction, renouvelé chaque jour, avec un bouton pour en afficher
+   un autre immédiatement. */
 /* v1.0.24 : la liste des contextes est refondue : Cadre professionnel,
    En famille, Entre amis, Fête et Stress ; « Sans contexte précisé »
    reste le choix par défaut, et les consommations anciennes étiquetées
@@ -95,7 +99,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.24";
+const APPV = "1.0.25";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -1159,17 +1163,73 @@ function naviguerAnnee(delta) {
   rendreAnnee();
 }
 
+/* ---------- Conseil du jour (v1.0.25) ---------- */
+
+/* Conseils de réduction et bienfaits de la réduction : le conseil du
+   jour est choisi de façon déterministe d'après la date (renouvellement
+   quotidien) ; le bouton Nouveau conseil en affiche un autre
+   immédiatement, sans persistance : au prochain démarrage, le conseil
+   du jour reprend. Contenu informatif, sans diagnostic ni avis médical. */
+const CONSEILS = [
+  { t: "Fixez des jours sans alcool", d: "Choisissez à l'avance deux ou trois jours sans alcool par semaine et marquez-les comme journées sans alcool dans le journal : la série et le record vous aideront à tenir." },
+  { t: "Buvez de l'eau entre les verres", d: "Alterner chaque verre d'alcool avec un grand verre d'eau ralentit le rythme, limite la quantité et atténue les effets du lendemain." },
+  { t: "Mesurez avant de verser", d: "Chez soi, on verse en moyenne près du double d'un verre standard. Renseignez la contenance exacte au moment de la saisie pour connaître vos vraies unités." },
+  { t: "Repérez vos déclencheurs", d: "Stress, soirée entre amis, habitude du soir : notez le contexte de chaque consommation pour repérer les situations à désamorcer autrement." },
+  { t: "Prévoyez votre réponse", d: "Préparez une phrase simple pour refuser un verre sans se justifier : plus elle est courte, plus elle est facile à tenir." },
+  { t: "Allongez et ralentissez", d: "Une bière plus légère, un vin allongé à l'eau gazeuse ou un cocktail peu alcoolisé : les mêmes gestes, moins d'unités." },
+  { t: "Ne buvez jamais à jeun", d: "L'alcool passe plus vite dans le sang à jeun. Mangez avant ou pendant : à quantité égale, l'effet sera moindre." },
+  { t: "Méfiez-vous du verre offert", d: "Le verre que l'on n'a pas commandé reste la source la plus fréquente de dépassement. Apprenez à le refuser avec le sourire." },
+  { t: "Fixez un budget alcool", d: "Le journal additionne le coût réel de vos consommations. Fixez un plafond mensuel et suivez-le dans les statistiques : l'argent économisé devient visible." },
+  { t: "Le sommeil s'améliore vite", d: "L'alcool fragilise le sommeil profond même quand il endort plus vite. Après quelques jours de réduction, le sommeil devient plus réparateur." },
+  { t: "Un foie qui récupère vite", d: "Le foie commence à reconstituer ses réserves dès quelques jours sans alcool : la graisse hépatique diminue nettement en quelques semaines." },
+  { t: "Un cœur qui vous remercie", d: "Moins d'alcool, c'est une tension artérielle plus basse et un rythme plus régulier : la réduction diminue le risque cardiovasculaire." },
+  { t: "Des calories vite économisées", d: "Un demi de bière compte environ 110 kcal, un verre de vin environ 120. Deux verres de moins par jour, c'est près d'un demi-kilo par semaine." },
+  { t: "Une peau plus nette", d: "L'alcool déshydrate et dilate les petits vaisseaux. En réduisant, la peau regagne hydratation et teint en quelques semaines." },
+  { t: "Plus de lucidité le lendemain", d: "Sans les micro-réveils liés à l'alcool, concentration et humeur du lendemain s'améliorent : beaucoup le ressentent dès la première semaine." },
+  { t: "Des défenses plus solides", d: "La consommation répétée affaiblit les défenses immunitaires. Quelques jours de repos suffisent à retrouver une meilleure réponse." },
+  { t: "Commencez petit", d: "Plutôt qu'un arrêt brutal, visez un verre de moins par occasion : les petits pas tenus comptent plus que les grandes résolutions." },
+  { t: "Gardez une alternative sous la main", d: "Bière sans alcool, tonic, infusion glacée : une boisson plaisir au réfrigérateur évite le choix par défaut." },
+  { t: "Servez-vous de l'objectif hebdo", d: "Fixez dans les Réglages un objectif d'unités par semaine sous le repère de votre profil : la progression dans les statistiques montre la distance parcourue." },
+  { t: "Chaque jour compte", d: "Ce n'est pas l'exception qui compte, c'est l'habitude. Un jour raté ne remet rien en cause : le calendrier montre la tendance, pas la perfection." },
+];
+let conseilForce = null; /* index forcé par le bouton, sinon conseil du jour */
+
+function indiceConseilJour() {
+  const cle = isoDate(new Date());
+  let h = 0;
+  for (let i = 0; i < cle.length; i++) h = (h * 31 + cle.charCodeAt(i)) % CONSEILS.length;
+  return h;
+}
+
+function conseilActif() { return conseilForce !== null ? conseilForce : indiceConseilJour(); }
+
+function rendreConseil() {
+  const c = CONSEILS[conseilActif()];
+  document.getElementById("conseil-titre").textContent = c.t;
+  document.getElementById("conseil-texte").textContent = c.d;
+}
+
+function nouveauConseil() {
+  const actuel = conseilActif();
+  let i = actuel;
+  for (let essai = 0; essai < CONSEILS.length * 3 && i === actuel; essai++) i = Math.floor(Math.random() * CONSEILS.length);
+  if (i === actuel) i = (actuel + 1) % CONSEILS.length;
+  conseilForce = i;
+  rendreConseil();
+}
+
 /* ---------- Navigation ---------- */
 
 function allerVue(vue) {
   vueActive = vue;
-  for (const v of ["conso", "ajouter", "stats", "calendrier", "ia"]) {
+  for (const v of ["conso", "ajouter", "stats", "calendrier", "conseil", "ia"]) {
     document.getElementById("vue-" + v).classList.toggle("cachee", v !== vue);
   }
   for (const b of document.querySelectorAll(".nav button")) b.classList.toggle("act", b.dataset.vue === vue);
   if (vue === "conso") rendreConso();
   if (vue === "stats") rendreStats();
   if (vue === "calendrier") { rendreCalendrier(); rendreAnnee(); }
+  if (vue === "conseil") rendreConseil();
   if (vue === "ia") rendreIa();
 }
 
@@ -1718,6 +1778,9 @@ function brancherEvenements() {
   document.getElementById("btn-export-csv").onclick = exporterCsv;
   document.getElementById("btn-export-ics").onclick = exporterIcs;
 
+  /* Conseil du jour (v1.0.25) : bouton de renouvellement. */
+  document.getElementById("btn-conseil").onclick = nouveauConseil;
+
   /* Assistant IA (v1.0.6). */
   document.getElementById("ia-envoyer").onclick = () => iaPoser();
   document.getElementById("ia-input").addEventListener("keydown", (e) => { if (e.key === "Enter") iaPoser(); });
@@ -1799,7 +1862,7 @@ document.getElementById("pied-version").textContent = APP + " · version " + APP
   const cleIa = majMenuIa();
   const p = new URLSearchParams(location.search);
   const vue = p.get("vue");
-  if (vue === "ajouter" || vue === "stats" || vue === "calendrier" || (vue === "ia" && cleIa)) vueActive = vue;
+  if (vue === "ajouter" || vue === "stats" || vue === "calendrier" || vue === "conseil" || (vue === "ia" && cleIa)) vueActive = vue;
 })();
 allerVue(vueActive);
 
