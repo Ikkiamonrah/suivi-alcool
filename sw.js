@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.14";
-const NOTES = "Journal : filtres de période (7, 30 ou 90 jours, ou tout l'historique) appliqués à la liste des consommations.";
+const CACHE = "suivi-alcool-1.0.15";
+const NOTES = "Journal : la barre de filtres de période s'affiche désormais en tête de la vue Journal, avant les mini-statistiques.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
