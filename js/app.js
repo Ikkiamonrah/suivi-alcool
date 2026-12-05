@@ -33,9 +33,15 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.7 : correction du bouton Importer une sauvegarde : les boîtes de
+   dialogue natives (confirm) ne s'affichent pas dans une application
+   installée sur certains appareils, l'import était silencieusement
+   abandonné ; fenêtre de confirmation interne (import et
+   réinitialisation), message explicite en cas de fichier invalide et
+   champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.6";
+const APPV = "1.0.7";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -194,6 +200,26 @@ function toastAnnulable(msg, libelle, action) {
   t.classList.add("action");
   clearTimeout(toast._h);
   toast._h = setTimeout(() => { t.classList.remove("open"); t.classList.remove("action"); t.innerHTML = ""; }, 5000);
+}
+
+/* Fenêtre de confirmation interne (v1.0.7) : remplace les boîtes natives,
+   muettes dans une application installée sur certains appareils (iOS). */
+var confirmResolue = null;
+
+function confirmerInterne(titre, texte) {
+  return new Promise((res) => {
+    confirmResolue = res;
+    document.getElementById("confirm-titre").textContent = titre;
+    document.getElementById("confirm-texte").textContent = texte;
+    document.getElementById("modal-confirm").classList.add("open");
+  });
+}
+
+function fermerConfirm(valeur) {
+  const m = document.getElementById("modal-confirm");
+  if (!m.classList.contains("open")) return;
+  m.classList.remove("open");
+  if (confirmResolue) { confirmResolue(valeur); confirmResolue = null; }
 }
 
 /* ---------- Dates ---------- */
@@ -853,15 +879,23 @@ function exporterSauvegarde() {
 }
 
 function importerSauvegarde(texte) {
-  const data = JSON.parse(texte);
+  let data;
+  try {
+    data = JSON.parse(texte);
+  } catch (e) {
+    toast("Fichier illisible : ce n'est pas une sauvegarde JSON valide.");
+    return;
+  }
   const donnees = data && data.donnees !== undefined ? data.donnees : data;
-  if (!donnees || typeof donnees !== "object" || !Array.isArray(donnees.items)) { toast("Fichier illisible."); return; }
-  if (!confirm("L'import remplace les données actuelles de cet appareil. Continuer ?")) return;
-  state = etatDepuis(donnees);
-  sauvegarder();
-  rendreConso();
-  remplirReglages();
-  toast("Sauvegarde importée.");
+  if (!donnees || typeof donnees !== "object" || !Array.isArray(donnees.items)) { toast("Fichier illisible : aucune consommation trouvée."); return; }
+  confirmerInterne("Importer la sauvegarde", "L'import remplace les données actuelles de cet appareil par les " + donnees.items.length + " consommations du fichier. Continuer ?").then((ok) => {
+    if (!ok) return;
+    state = etatDepuis(donnees);
+    sauvegarder();
+    rendreConso();
+    remplirReglages();
+    toast("Sauvegarde importée.");
+  });
 }
 
 /* ---------- Export CSV et calendrier (.ics) (v1.0.6) ---------- */
@@ -1289,7 +1323,11 @@ function brancherEvenements() {
   document.getElementById("btn-reglages").onclick = ouvrirReglages;
   document.getElementById("btn-fermer-reglages").onclick = fermerReglages;
   document.getElementById("modal-reglages").addEventListener("click", (e) => { if (e.target.id === "modal-reglages") fermerReglages(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerReglages(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (document.getElementById("modal-confirm").classList.contains("open")) fermerConfirm(false);
+    else fermerReglages();
+  });
 
   for (const b of document.querySelectorAll("#choix-theme button")) {
     b.onclick = () => { themeMode = b.dataset.themePref; localStorage.setItem(THEME_KEY, themeMode); appliquerTheme(); };
@@ -1369,22 +1407,30 @@ function brancherEvenements() {
   document.getElementById("btn-import").addEventListener("change", (ev) => {
     const f = ev.target && ev.target.files && ev.target.files[0];
     if (!f) return;
+    ev.target.value = ""; /* réarmé d'emblée : une seconde sélection du même fichier redéclenche l'import */
     const fr = new FileReader();
-    fr.onload = () => { importerSauvegarde(String(fr.result)); ev.target.value = ""; };
+    fr.onload = () => { importerSauvegarde(String(fr.result)); };
     fr.readAsText(f);
   });
 
+  /* Fenêtre de confirmation interne (v1.0.7). */
+  document.getElementById("confirm-ok").onclick = () => fermerConfirm(true);
+  document.getElementById("confirm-annuler").onclick = () => fermerConfirm(false);
+  document.getElementById("modal-confirm").addEventListener("click", (e) => { if (e.target.id === "modal-confirm") fermerConfirm(false); });
+
   document.getElementById("btn-raz").onclick = () => {
-    if (!confirm("Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?")) return;
-    localStorage.removeItem(DATA_KEY);
-    localStorage.removeItem(GH_KEY);
-    state = { items: [], prix: prixDefaut(), profil: "homme", objectif: null, seuils: null, debutSemaine: "lundi", jourSans: [], bilanAuto: true };
-    editionId = null;
-    derniereSupprimee = null;
-    sauvegarder();
-    remplirFormulaire(null);
-    rendreConso();
-    toast("Données effacées.");
+    confirmerInterne("Effacer toutes les données", "Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?").then((ok) => {
+      if (!ok) return;
+      localStorage.removeItem(DATA_KEY);
+      localStorage.removeItem(GH_KEY);
+      state = { items: [], prix: prixDefaut(), profil: "homme", objectif: null, seuils: null, debutSemaine: "lundi", jourSans: [], bilanAuto: true };
+      editionId = null;
+      derniereSupprimee = null;
+      sauvegarder();
+      remplirFormulaire(null);
+      rendreConso();
+      toast("Données effacées.");
+    });
   };
 
   document.getElementById("upLater").onclick = () => { document.getElementById("upCard").style.display = "none"; };
