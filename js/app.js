@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.19 : heure de saisie intégrée au bandeau des consommations du journal :
+   mémorisée à la création ("HH:MM", heure locale), conservée à la correction,
+   affichée en « saisie à HH h MM » à la suite de la date ; les consommations
+   antérieures à cette version n'en ont pas et n'affichent rien. */
 /* v1.0.18 : suppression de la rangée de badges de jalons (7, 30 et 90 jours
    sans alcool) de la vue Journal : confondue avec une seconde barre de
    filtres inopérante, elle n'apportait plus d'information distincte du
@@ -75,7 +79,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.18";
+const APPV = "1.0.19";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -262,6 +266,13 @@ function fermerConfirm(valeur) {
 /* ---------- Dates ---------- */
 
 function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+/* Heure de saisie (v1.0.19) : heure locale mémorisée à la création d'une
+   consommation, conservée lors d'une correction, affichée dans le bandeau
+   de la carte du journal (les consommations plus anciennes en sont
+   dépourvues et n'affichent rien). */
+function heureSaisie() { const d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function heureFr(hm) { const p = String(hm || "").split(":"); return p.length === 2 ? p[0] + " h " + p[1] : String(hm || ""); }
 function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
 function dateFr(iso) { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso || ""); }
 
@@ -428,7 +439,7 @@ function soumettreConso() {
     if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; it.prixPaye = prixPaye > 0 ? prixPaye : null; }
     toast("Consommation corrigée.");
   } else {
-    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte, prixPaye: prixPaye > 0 ? prixPaye : null });
+    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte, prixPaye: prixPaye > 0 ? prixPaye : null, saisie: heureSaisie() });
     toast("Consommation ajoutée (" + unitesPour(cl, degre, qte).toFixed(1).replace(".", ",") + " unités).");
   }
   editionId = null;
@@ -472,7 +483,7 @@ function supprimerConso(id) {
 function repeterConso(id) {
   const it = state.items.find((x) => x.id === id);
   if (!it) return;
-  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1, prixPaye: it.prixPaye > 0 ? it.prixPaye : null });
+  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1, prixPaye: it.prixPaye > 0 ? it.prixPaye : null, saisie: heureSaisie() });
   sauvegarder();
   rendreConso();
   toast("Consommation répétée (aujourd'hui, " + fmt1(unitesPour(it.cl, it.degre, it.qte || 1)) + " unités).");
@@ -593,6 +604,7 @@ function rendreConso() {
       '<div class="carte conso" data-id="' + it.id + '">' +
         '<div class="conso-tete">' +
           "<b>" + dateFr(it.date) + "</b>" +
+          (it.saisie ? '<span class="conso-heure">saisie à ' + heureFr(it.saisie) + "</span>" : "") +
           '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %</span>" +
         "</div>" +
         '<div class="conso-chiffres">' +
