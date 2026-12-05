@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.17 : espacement vertical accru entre la barre de filtres du journal et les mini-statistiques en tête de la vue Journal
 - 1.0.16 : correctif du service worker : l'application recharge à chaque ouverture la page à jour depuis le réseau, éliminant tout affichage périmé de la vue Journal
-- 1.0.15 : barre de filtres du journal déplacée en tête de la vue Journal, avant les mini-statistiques, conforme à la charte des sélecteurs de période
 
 ## Installation
 

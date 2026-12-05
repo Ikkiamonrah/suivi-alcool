@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.16";
-const NOTES = "Service worker : l'ouverture de l'application charge la page à jour depuis le réseau ; la barre de filtres du journal reste unique, en tête de la vue.";
+const CACHE = "suivi-alcool-1.0.17";
+const NOTES = "Service worker : l'ouverture de l'application charge la page à jour depuis le réseau ; la barre de filtres du journal reste unique, en tête de la vue, désormais séparée des mini-statistiques par un espace vertical accru.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

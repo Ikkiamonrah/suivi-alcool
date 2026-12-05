@@ -172,6 +172,7 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .btn-discret.btn-danger { color: #e5484d; }
 
 /* ---------- Journal des consommations ---------- */
+#journal-filtres { margin-bottom: 14px; }
 .stats-mini {
   display: flex; justify-content: space-around; align-items: center; gap: 8px;
   background: var(--card); border: var(--bl); border-radius: 14px;
