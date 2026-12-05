@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.15 : barre de filtres du journal déplacée en tête de la vue (avant
+   les mini-statistiques), comme le sélecteur de période du menu Stats :
+   unique barre de période du journal, conforme à la charte des sélecteurs. */
 /* v1.0.14 : journal doté de filtres de période (7, 30 ou 90 jours, ou tout
    l'historique) : la liste se limite aux consommations des N derniers jours
    (borne incluse), avec un message dédié quand la période est vide. */
@@ -61,7 +64,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.14";
+const APPV = "1.0.15";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
