@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.18 : suppression de la rangée de badges de jalons (7, 30 et 90 jours
+   sans alcool) de la vue Journal : confondue avec une seconde barre de
+   filtres inopérante, elle n'apportait plus d'information distincte du
+   record affiché dans le bloc motivation. */
 /* v1.0.17 : espacement vertical entre la barre de filtres du journal et les
    mini-statistiques : la barre en tête de vue porte une marge basse de
    14 px, elle ne reste plus collée aux statistiques. */
@@ -71,7 +75,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.17";
+const APPV = "1.0.18";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -553,12 +557,6 @@ function rendreConso() {
   const rec = recordJoursSans();
   document.getElementById("mot-record").textContent = "Record : " + rec + (rec > 1 ? " jours" : " jour");
   document.getElementById("mot-7j").textContent = joursSans7() + "/7";
-  /* Badges de jalons (v1.0.6) : 7, 30 et 90 jours sans alcool, décernés sur
-     le record ; le record en cours est mis en avant. */
-  const serie = serieJoursSans();
-  document.getElementById("mot-badges").innerHTML = [7, 30, 90].map((j) =>
-    '<span class="badge' + (rec >= j ? " act" : "") + '">' + j + " jours" + (rec >= j ? " ✓" : "") + "</span>"
-  ).join("") + (rec > 0 && serie >= rec ? '<span class="badge act">Record en cours</span>' : "");
   /* Alerte de seuil (v1.0.6) : bandeau à partir de 80 % du seuil hebdomadaire. */
   const seuils = seuilActif();
   const alerte = document.getElementById("alerte-seuil");
