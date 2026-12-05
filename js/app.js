@@ -22,9 +22,13 @@
    personnel, jours sans marqués d'un coche dans le calendrier, objectif
    hebdomadaire personnalisé (unités max) avec progression dans les stats,
    indicateur des jours sans consommation sur 7 jours glissants. */
+/* v1.0.5 : saisie accélérée : présélections de contenances nommées par
+   type (demi, pinte, verre de vin, shot, bouteille) affichées en puces
+   et dans le sélecteur, et bouton Répéter sur chaque consommation du
+   journal pour la dupliquer à la date du jour en un seul geste. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.4";
+const APPV = "1.0.5";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -47,6 +51,17 @@ function typeParId(id) {
   for (const t of TYPES) if (t.id === id) return t;
   return TYPES[TYPES.length - 1];
 }
+
+/* Présélections usuelles (v1.0.5) : noms courants des contenances
+   proposées par type, pour accélérer la saisie. */
+const PRESETS = {
+  biere: { 25: "Demi", 50: "Pinte" },
+  vin: { 12: "Verre", 75: "Bouteille" },
+  spiritueux: { 4: "Shot", 70: "Bouteille" },
+  cidre: { 25: "Demi", 50: "Pinte" },
+  cocktail: { 15: "Verre" },
+  autre: {},
+};
 
 /* Seuils de repère d'alcoolisation (OMS) : unités d'alcool par jour et par
    semaine au-delà desquels la consommation devient à risque. */
@@ -204,10 +219,28 @@ function remplirTypes() {
 function remplirContenances() {
   const sel = document.getElementById("f-cl");
   const t = typeParId(document.getElementById("f-type").value);
-  sel.innerHTML = t.contenances.map((c) => '<option value="' + c + '">' + c + " cl</option>").join("") +
+  const noms = PRESETS[t.id] || {};
+  sel.innerHTML = t.contenances.map((c) => '<option value="' + c + '">' + (noms[c] ? noms[c] + " · " + c + " cl" : c + " cl") + "</option>").join("") +
     '<option value="autre">Autre (saisir)</option>';
   sel.value = String(t.contenances[0]);
   majChampLibre();
+  remplirPresels();
+}
+
+/* Présélections (v1.0.5) : puces des contenances nommées du type
+   courant ; un appui sélectionne la contenance. */
+function remplirPresels() {
+  const bloc = document.getElementById("presels-bloc");
+  const cont = document.getElementById("presels");
+  if (!bloc || !cont) return;
+  const t = typeParId(document.getElementById("f-type").value);
+  const noms = PRESETS[t.id] || {};
+  const chips = t.contenances.filter((c) => noms[c]);
+  bloc.classList.toggle("cachee", chips.length === 0);
+  const cl = Number(document.getElementById("f-cl").value);
+  cont.innerHTML = chips.map((c) =>
+    '<button type="button" data-preset="' + c + '" class="' + (cl === c ? "act" : "") + '">' + noms[c] + " · " + c + " cl</button>"
+  ).join("");
 }
 
 function majChampLibre() {
@@ -238,6 +271,7 @@ function remplirFormulaire(item) {
   document.getElementById("titre-ajout").textContent = item ? "Modifier la consommation" : "Nouvelle consommation";
   document.getElementById("btn-valider").textContent = item ? "Enregistrer" : "Ajouter";
   document.getElementById("btn-annuler").classList.toggle("cachee", !item);
+  remplirPresels();
 }
 
 function lireCl() {
@@ -289,6 +323,17 @@ function supprimerConso(id) {
   toast("Consommation supprimée.");
 }
 
+/* Duplication (v1.0.5) : répète une consommation du journal en un seul
+   geste, à la date du jour. */
+function repeterConso(id) {
+  const it = state.items.find((x) => x.id === id);
+  if (!it) return;
+  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1 });
+  sauvegarder();
+  rendreConso();
+  toast("Consommation répétée (aujourd'hui, " + fmt1(unitesPour(it.cl, it.degre, it.qte || 1)) + " unités).");
+}
+
 /* ---------- Rendu : journal ---------- */
 
 function echapper(t) {
@@ -328,6 +373,7 @@ function rendreConso() {
         "</div>" +
         '<div class="conso-actions">' +
           '<button class="btn-discret" data-action="modifier">Modifier</button>' +
+          '<button class="btn-discret" data-action="repeter">Répéter</button>' +
           '<button class="btn-discret btn-danger" data-action="supprimer">Supprimer</button>' +
         "</div>" +
       "</div>"
@@ -805,6 +851,7 @@ function brancherEvenements() {
     const carte = btn.closest(".conso");
     if (!carte) return;
     if (btn.dataset.action === "modifier") modifierConso(carte.getAttribute("data-id"));
+    else if (btn.dataset.action === "repeter") repeterConso(carte.getAttribute("data-id"));
     else if (btn.dataset.action === "supprimer") supprimerConso(carte.getAttribute("data-id"));
   });
 
@@ -812,7 +859,14 @@ function brancherEvenements() {
     remplirContenances();
     document.getElementById("f-degre").value = String(typeParId(document.getElementById("f-type").value).degre);
   });
-  document.getElementById("f-cl").addEventListener("change", majChampLibre);
+  document.getElementById("f-cl").addEventListener("change", () => { majChampLibre(); remplirPresels(); });
+  document.getElementById("presels").addEventListener("click", (e) => {
+    const v = e.target && e.target.dataset ? e.target.dataset.preset : null;
+    if (!v) return;
+    document.getElementById("f-cl").value = v;
+    majChampLibre();
+    remplirPresels();
+  });
   document.getElementById("btn-valider").onclick = soumettreConso;
   document.getElementById("btn-annuler").onclick = () => { editionId = null; remplirFormulaire(null); allerVue("conso"); };
 

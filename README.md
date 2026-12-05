@@ -6,6 +6,8 @@ Application web de comptabilisation des consommations d'alcool, construite sur l
 
 - Ajout des consommations (date, type, contenance, degré, nombre de verres) avec bouton dédié, correction (Modifier) et suppression.
 - Types d'alcool : bière, vin, spiritueux, cidre, cocktail, autre. Contenances proposées par type (bière : 25, 33, 50, 75 cl, etc.) avec saisie libre possible.
+- Présélections de contenances nommées par type (demi, pinte, verre de vin, shot, bouteille) : puces dans le formulaire d'ajout et libellés du sélecteur, pour accélérer la saisie.
+- Duplication : bouton Répéter sur chaque consommation du journal, ajoute la même consommation à la date du jour en un seul geste.
 - Unité d'alcool (10 g d'alcool pur) calculée automatiquement : unités = cl x degré/100 x 0,789.
 - Coût calculé à partir d'un prix moyen par litre et par type, ajustable dans les Réglages.
 - Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, totaux de la période.
@@ -39,6 +41,7 @@ Application web de comptabilisation des consommations d'alcool, construite sur l
 
 ## Historique des mises à jour
 
+- 1.0.5 : saisie accélérée : présélections de contenances nommées par type (demi, pinte, verre de vin, shot) et bouton Répéter pour dupliquer une consommation du journal en un geste
 - 1.0.4 : suivi et motivation : série de jours sans alcool avec record personnel, jours sans cochés dans le calendrier, objectif hebdomadaire personnalisé avec progression dans les statistiques, jours sans sur 7 jours glissants
 - 1.0.3 : graphiques affinés (aire en dégradé, grille à quatre niveaux, point du jour en vedette), application renommée « Suivi consommation alcool », icônes PNG générées automatiquement : installation en application depuis GitHub Pages
 - 1.0.2 : boutons du bandeau réparés (élément nav conforme au sélecteur), les vues Journal, Ajouter, Stats et Calendrier répondent de nouveau au toucher et au clic

@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.4";
-const NOTES = "Suivi et motivation : série de jours sans alcool avec record personnel, jours sans cochés dans le calendrier, objectif hebdomadaire personnalisé et jours sans sur 7 jours glissants.";
+const CACHE = "suivi-alcool-1.0.5";
+const NOTES = "Saisie accélérée : présélections de contenances nommées par type (demi, pinte, verre, shot) et bouton Répéter pour dupliquer une consommation du journal en un geste.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
