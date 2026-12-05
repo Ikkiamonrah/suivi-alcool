@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.22";
-const NOTES = "Le menu Ajouter adopte l'icône de la collection de vinyles ; les statistiques gagnent un anneau de répartition par contexte.";
+const CACHE = "suivi-alcool-1.0.23";
+const NOTES = "Journal : les consommations d'une même journée sont rangées par ordre chronologique, selon l'heure de consommation renseignée ou, à défaut, l'heure de déclaration.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
