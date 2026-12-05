@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.20 : heure de consommation et contexte facultatifs au formulaire
+   (affichés dans le bandeau du journal), statistiques par moment de la
+   journée et par contexte, et calendrier cliquable : un jour ouvre le
+   résumé détaillé de la journée. */
 /* v1.0.19 : heure de saisie intégrée au bandeau des consommations du journal :
    mémorisée à la création ("HH:MM", heure locale), conservée à la correction,
    affichée en « saisie à HH h MM » à la suite de la date ; les consommations
@@ -79,7 +83,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.19";
+const APPV = "1.0.20";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -117,6 +121,11 @@ const PRESETS = {
   cocktail: { 15: "Verre" },
   autre: {},
 };
+
+/* Contextes de consommation (v1.0.20) : étiquette facultative du formulaire,
+   pour repérer les situations associées à ses consommations. */
+const CONTEXTES = { repas: "Repas", soiree: "Soirée entre amis", fete: "Fête", stress: "Stress" };
+function libelleContexte(c) { return CONTEXTES[c] || String(c || ""); }
 
 /* Seuils de repère d'alcoolisation (OMS) : unités d'alcool par jour et par
    semaine au-delà desquels la consommation devient à risque. */
@@ -273,6 +282,14 @@ function pad2(n) { return n < 10 ? "0" + n : String(n); }
    dépourvues et n'affichent rien). */
 function heureSaisie() { const d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
 function heureFr(hm) { const p = String(hm || "").split(":"); return p.length === 2 ? p[0] + " h " + p[1] : String(hm || ""); }
+
+/* Moment de la journée (v1.0.20) : matin avant 12 h, après-midi de 12 h
+   à 18 h, soirée à partir de 18 h ; null si l'heure est absente. */
+function momentJour(hm) {
+  const h = Number(String(hm || "").split(":")[0]);
+  if (!(h >= 0 && h <= 23)) return null;
+  return h < 12 ? "Matin" : h < 18 ? "Après-midi" : "Soirée";
+}
 function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
 function dateFr(iso) { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso || ""); }
 
@@ -410,6 +427,9 @@ function remplirFormulaire(item) {
     document.getElementById("f-qte").value = "1";
     document.getElementById("f-prix").value = "";
   }
+  /* v1.0.20 : heure de consommation et contexte facultatifs. */
+  document.getElementById("f-heure").value = item && item.heure ? item.heure : "";
+  document.getElementById("f-contexte").value = item && item.contexte ? item.contexte : "";
   document.getElementById("titre-ajout").textContent = item ? "Modifier la consommation" : "Nouvelle consommation";
   document.getElementById("btn-valider").textContent = item ? "Enregistrer" : "Ajouter";
   document.getElementById("btn-annuler").classList.toggle("cachee", !item);
@@ -429,6 +449,9 @@ function soumettreConso() {
   const degre = Number(document.getElementById("f-degre").value);
   const qte = Number(document.getElementById("f-qte").value);
   const prixPaye = Number(document.getElementById("f-prix").value);
+  /* v1.0.20 : heure de consommation et contexte facultatifs. */
+  const heureVal = /^\d{2}:\d{2}$/.test(document.getElementById("f-heure").value) ? document.getElementById("f-heure").value : null;
+  const contexteVal = document.getElementById("f-contexte").value && CONTEXTES[document.getElementById("f-contexte").value] ? document.getElementById("f-contexte").value : null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Choisissez une date valide."); return; }
   if (!(cl > 0 && cl <= 5000)) { toast("Choisissez une contenance valide."); return; }
   if (!(degre > 0 && degre <= 90)) { toast("Choisissez un degré valide (0,5 à 90)."); return; }
@@ -436,10 +459,10 @@ function soumettreConso() {
   if (prixPaye < 0 || prixPaye > 10000) { toast("Prix payé invalide."); return; }
   if (editionId) {
     const it = state.items.find((x) => x.id === editionId);
-    if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; it.prixPaye = prixPaye > 0 ? prixPaye : null; }
+    if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; it.prixPaye = prixPaye > 0 ? prixPaye : null; it.heure = heureVal; it.contexte = contexteVal; }
     toast("Consommation corrigée.");
   } else {
-    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte, prixPaye: prixPaye > 0 ? prixPaye : null, saisie: heureSaisie() });
+    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte, prixPaye: prixPaye > 0 ? prixPaye : null, heure: heureVal, contexte: contexteVal, saisie: heureSaisie() });
     toast("Consommation ajoutée (" + unitesPour(cl, degre, qte).toFixed(1).replace(".", ",") + " unités).");
   }
   editionId = null;
@@ -483,7 +506,7 @@ function supprimerConso(id) {
 function repeterConso(id) {
   const it = state.items.find((x) => x.id === id);
   if (!it) return;
-  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1, prixPaye: it.prixPaye > 0 ? it.prixPaye : null, saisie: heureSaisie() });
+  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1, prixPaye: it.prixPaye > 0 ? it.prixPaye : null, contexte: it.contexte || null, saisie: heureSaisie() });
   sauvegarder();
   rendreConso();
   toast("Consommation répétée (aujourd'hui, " + fmt1(unitesPour(it.cl, it.degre, it.qte || 1)) + " unités).");
@@ -605,7 +628,7 @@ function rendreConso() {
         '<div class="conso-tete">' +
           "<b>" + dateFr(it.date) + "</b>" +
           (it.saisie ? '<span class="conso-heure">saisie à ' + heureFr(it.saisie) + "</span>" : "") +
-          '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %</span>" +
+          '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %" + (it.heure ? " · à " + heureFr(it.heure) : "") + (it.contexte ? " (" + libelleContexte(it.contexte) + ")" : "") + "</span>" +
         "</div>" +
         '<div class="conso-chiffres">' +
           "<span>" + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "") + "</span>" +
@@ -780,13 +803,20 @@ function jourPlusFrequent() {
   return { texte: JOURS_SEMAINE[idx] + " (" + max + " consommation" + (max > 1 ? "s" : "") + ")", jour: JOURS_SEMAINE[idx] };
 }
 
+/* Filtre de dates d'une période (v1.0.20) : semaine civile en cours, mois
+   ou année de la date du jour. Partagé par la répartition et les blocs
+   moments/contextes des statistiques. */
+function filtreDatesPeriode(periode) {
+  const auj = isoDate(new Date());
+  return periode === "semaine" ? (d) => d >= debutSemaineIso() && d <= auj
+    : periode === "mois" ? (d) => d.slice(0, 7) === auj.slice(0, 7)
+    : (d) => d.slice(0, 4) === auj.slice(0, 4);
+}
+
 /* Répartition par type (v1.0.9) : anneau et légende sur la période active.
    Suit la métrique en cours : unités d'alcool ou euros. */
 function repartitionPeriode(periode) {
-  const auj = isoDate(new Date());
-  const filtre = periode === "semaine" ? (d) => d >= debutSemaineIso() && d <= auj
-    : periode === "mois" ? (d) => d.slice(0, 7) === auj.slice(0, 7)
-    : (d) => d.slice(0, 4) === auj.slice(0, 4);
+  const filtre = filtreDatesPeriode(periode);
   const cumul = {};
   for (const it of state.items) if (filtre(it.date))
     cumul[it.type] = (cumul[it.type] || 0) + (metriqueStats === "unites" ? unitesItem(it) : coutPour(it));
@@ -875,6 +905,51 @@ function rendreStats() {
     (tendance.ecart > 10 ? "en hausse" : tendance.ecart < -10 ? "en baisse" : "stable") + ").</span>" +
     "<span>Jour le plus fréquent : " + jourFreq.texte + ".</span>" +
     "<span>Journées sans alcool déclarées et tenues : " + jourSansTenues() + ".</span>";
+  /* Moments de la journée et contextes (v1.0.20) : unités cumulées sur la
+     période active ; blocs masqués si aucune donnée ne porte l'info. */
+  const filtrePer = filtreDatesPeriode(periodeStats);
+  const parMoment = {};
+  const parContexte = {};
+  let totMoment = 0, totContexte = 0;
+  for (const it of state.items) {
+    if (!filtrePer(it.date)) continue;
+    const u = unitesItem(it);
+    const m = it.heure ? momentJour(it.heure) : null;
+    if (m) { parMoment[m] = (parMoment[m] || 0) + u; totMoment += u; }
+    if (it.contexte) { parContexte[it.contexte] = (parContexte[it.contexte] || 0) + u; totContexte += u; }
+  }
+  const blocMoments = document.getElementById("bloc-moments");
+  if (totMoment > 0) {
+    let lignes = "";
+    for (const m of ["Matin", "Après-midi", "Soirée"]) {
+      const v = parMoment[m] || 0;
+      if (v <= 0) continue;
+      lignes += "<span>" + m + " : " + fmt1(v) + " unité" + (v >= 2 ? "s" : "") + " (" + Math.round((v / totMoment) * 100) + " %)</span>";
+    }
+    let maxM = null, maxV = 0;
+    for (const m of ["Matin", "Après-midi", "Soirée"]) if ((parMoment[m] || 0) > maxV) { maxV = parMoment[m] || 0; maxM = m; }
+    blocMoments.className = "comparatif niv-neutre";
+    blocMoments.innerHTML = "<b>Moments de la journée</b>" + lignes + "<span>Moment le plus chargé : " + maxM + ".</span>";
+  } else {
+    blocMoments.className = "comparatif cachee";
+    blocMoments.innerHTML = "";
+  }
+  const blocContextes = document.getElementById("bloc-contextes");
+  if (totContexte > 0) {
+    let lignes = "";
+    let maxC = null, maxV = 0;
+    for (const c of Object.keys(CONTEXTES)) {
+      const v = parContexte[c] || 0;
+      if (v <= 0) continue;
+      lignes += "<span>" + libelleContexte(c) + " : " + fmt1(v) + " unité" + (v >= 2 ? "s" : "") + " (" + Math.round((v / totContexte) * 100) + " %)</span>";
+      if (v > maxV) { maxV = v; maxC = c; }
+    }
+    blocContextes.className = "comparatif niv-neutre";
+    blocContextes.innerHTML = "<b>Contextes</b>" + lignes + "<span>Contexte le plus fréquent : " + libelleContexte(maxC) + ".</span>";
+  } else {
+    blocContextes.className = "comparatif cachee";
+    blocContextes.innerHTML = "";
+  }
 }
 
 /* ---------- Rendu : calendrier ---------- */
@@ -913,7 +988,7 @@ function rendreCalendrier() {
     const t = totalItems((it) => it.date === cle);
     const niv = niveauJour(t.unites);
     const sans = t.unites <= 0 && cle <= aujIso && premierIso && cle >= premierIso;
-    html += '<div class="cal-jour' + (niv > 0 ? " cal-" + niv : sans ? " cal-sans" : "") + '" title="' + dateFr(cle) +
+    html += '<div class="cal-jour' + (niv > 0 ? " cal-" + niv : sans ? " cal-sans" : "") + '" data-date="' + cle + '" title="' + dateFr(cle) +
       (t.unites > 0 ? " : " + fmt1(t.unites) + " unité" + (t.unites >= 2 ? "s" : "") + " · " + fmt2(t.cout) + " €" : sans ? " : sans consommation" : "") + '">' +
       "<b>" + j + "</b>" + (t.unites > 0 ? "<span>" + fmt1(t.unites) + "</span>" : sans ? '<span class="cal-check">✓</span>' : "") + "</div>";
   }
@@ -929,6 +1004,48 @@ function naviguerMois(delta) {
   const d = new Date(ref.an, ref.mois + delta, 1);
   moisCal = { an: d.getFullYear(), mois: d.getMonth() };
   rendreCalendrier();
+}
+
+/* Résumé d'une journée (v1.0.20) : ouvert par un clic sur un jour du
+   calendrier ; liste les consommations du jour avec leur heure et leur
+   contexte quand ils sont renseignés. */
+function ouvrirResumeJour(cle) {
+  const t = totalItems((it) => it.date === cle);
+  const items = state.items.filter((it) => it.date === cle).slice().sort((a, b) => {
+    const ha = a.heure || "", hb = b.heure || "";
+    if (ha && hb) return ha < hb ? -1 : ha > hb ? 1 : (a.id < b.id ? -1 : 1);
+    if (ha) return -1;
+    if (hb) return 1;
+    return a.id < b.id ? -1 : 1;
+  });
+  document.getElementById("jour-titre").textContent = "Résumé du " + dateFr(cle);
+  let resume = items.length
+    ? items.length + " consommation" + (items.length >= 2 ? "s" : "") + " · " + fmt1(t.unites) + " unité" + (t.unites >= 2 ? "s" : "") + " · " + fmt2(t.cout) + " €"
+    : "Aucune consommation ce jour-là.";
+  if (t.unites > 0) resume += " Repère quotidien : " + fmtAxe(seuilActif().jour) + " unités.";
+  if (state.jourSans.indexOf(cle) >= 0) resume += " Journée sans alcool déclarée.";
+  document.getElementById("jour-resume").textContent = resume;
+  document.getElementById("jour-liste").innerHTML = items.map((it) => {
+    const typ = typeParId(it.type);
+    return (
+      '<div class="carte conso">' +
+        '<div class="conso-tete">' +
+          "<b>" + (it.heure ? heureFr(it.heure) : "Heure non renseignée") + "</b>" +
+          (it.contexte ? '<span class="conso-heure">' + libelleContexte(it.contexte) + "</span>" : "") +
+          '<span class="conso-desc">' + echapper(typ.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %</span>" +
+        "</div>" +
+        '<div class="conso-chiffres">' +
+          "<span>" + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "") + "</span>" +
+          "<span>" + fmt2(coutPour(it)) + " €</span>" +
+        "</div>" +
+      "</div>"
+    );
+  }).join("");
+  document.getElementById("modal-jour").classList.add("open");
+}
+
+function fermerResumeJour() {
+  document.getElementById("modal-jour").classList.remove("open");
 }
 
 /* Vue annuelle (v1.0.6) : douze mini-calendriers colorés selon le repère
@@ -1456,6 +1573,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (document.getElementById("modal-confirm").classList.contains("open")) fermerConfirm(false);
+    else if (document.getElementById("modal-jour").classList.contains("open")) fermerResumeJour();
     else fermerReglages();
   });
 
@@ -1470,6 +1588,15 @@ function brancherEvenements() {
 
   document.getElementById("cal-moins").onclick = () => naviguerMois(-1);
   document.getElementById("cal-plus").onclick = () => naviguerMois(1);
+
+  /* Résumé d'une journée (v1.0.20) : clic sur un jour du calendrier. */
+  document.getElementById("cal-grille").addEventListener("click", (e) => {
+    const cell = e.target && e.target.closest ? e.target.closest(".cal-jour[data-date]") : null;
+    if (!cell) return;
+    ouvrirResumeJour(cell.getAttribute("data-date"));
+  });
+  document.getElementById("btn-fermer-jour").onclick = fermerResumeJour;
+  document.getElementById("modal-jour").addEventListener("click", (e) => { if (e.target.id === "modal-jour") fermerResumeJour(); });
 
   document.getElementById("liste-conso").addEventListener("click", (e) => {
     const btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
