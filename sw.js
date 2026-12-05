@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.18";
-const NOTES = "Journal : la rangée de badges de jalons (7, 30 et 90 jours sans alcool) est retirée de la vue Journal ; seuls les filtres de période en tête de vue demeurent.";
+const CACHE = "suivi-alcool-1.0.19";
+const NOTES = "Journal : l'heure de saisie d'une consommation s'affiche dans son bandeau, à la suite de la date (les consommations plus anciennes n'en affichent pas).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

@@ -183,6 +183,7 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .carte { background: var(--card); border: var(--bl); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
 .conso-tete { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .conso-tete b { font-size: 14.5px; }
+.conso-heure { font-size: 12px; color: var(--muted2); }
 .conso-desc { font-size: 13px; color: var(--muted); }
 .conso-chiffres { display: flex; justify-content: space-between; margin-top: 6px;
   font-size: 13.5px; color: var(--mod); font-weight: 600; }
