@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.14 : journal doté de filtres de période (7, 30 ou 90 jours, ou tout l'historique) appliqués à la liste des consommations, avec message dédié quand la période est vide
 - 1.0.13 : statistiques, seuils de repère OMS présentés dans une tuile alignée sur les cartes du menu Stats
-- 1.0.12 : graphique cumulé retravaillé : échelle en ordonnée adaptée au maximum de la courbe (le seuil de repère n'étire plus l'échelle)
 
 ## Installation
 
