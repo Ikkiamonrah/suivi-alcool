@@ -33,6 +33,8 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.11 : graphiques des statistiques (cumul et répartition) agrandis
+   en hauteur pour une meilleure lisibilité. */
 /* v1.0.10 : onglet IA du bandeau affiché uniquement lorsqu'une clé API est
    renseignée dans les Réglages ; le raccourci d'application sans clé
    retombe sur le journal. */
@@ -50,7 +52,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.10";
+const APPV = "1.0.11";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -624,7 +626,7 @@ function fmtAxe(v) {
 }
 
 function graphSvg(cumul, labels, seuil, unite, objectif) {
-  const W = 340, H = 168, GX = 40, GY = 16, GB = 30, GD = 14;
+  const W = 340, H = 220, GX = 40, GY = 16, GB = 30, GD = 14;
   const n = cumul.length;
   const maxY0 = Math.max.apply(null, cumul.concat(seuil ? [seuil] : [0]).concat(objectif ? [objectif] : [0]));
   const maxY = arrondiMax(maxY0 <= 0 ? 1 : maxY0);
@@ -736,8 +738,8 @@ function repartitionSvg(parts) {
   const total = parts.reduce((a, p) => a + p.valeur, 0);
   const unite = metriqueStats === "unites" ? "unités" : "€";
   const val = (v) => (metriqueStats === "unites" ? fmtAxe(v) : fmt2(v));
-  const CX = 84, CY = 88, R = 52, C = 2 * Math.PI * R;
-  let s = '<svg viewBox="0 0 340 168" class="graphique" role="img" aria-label="Répartition par type d\'alcool">';
+  const CX = 84, CY = 110, R = 62, C = 2 * Math.PI * R;
+  let s = '<svg viewBox="0 0 340 220" class="graphique" role="img" aria-label="Répartition par type d\'alcool">';
   s += '<text x="10" y="13" class="rep-titre">Répartition par type</text>';
   s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="20" />';
   let offset = 0;
@@ -749,16 +751,16 @@ function repartitionSvg(parts) {
   }
   s += '<text x="' + CX + '" y="' + (CY - 2) + '" class="rep-total" text-anchor="middle">' + (total > 0 ? val(total) : "0") + '</text>';
   s += '<text x="' + CX + '" y="' + (CY + 13) + '" class="rep-unite" text-anchor="middle">' + unite + '</text>';
-  let y = 26;
+  let y = 35;
   for (const p of parts) {
     if (p.valeur <= 0 || total <= 0) continue;
     const pct = Math.round((p.valeur / total) * 100);
     s += '<circle cx="176" cy="' + (y - 4) + '" r="5" fill="' + p.couleur + '" />';
     s += '<text x="188" y="' + y + '" class="rep-legende">' + p.nom + '</text>';
     s += '<text x="332" y="' + y + '" class="rep-valeur" text-anchor="end">' + val(p.valeur) + " " + unite + " · " + pct + ' %</text>';
-    y += 25;
+    y += 30;
   }
-  if (total <= 0) s += '<text x="176" y="30" class="rep-legende">Aucune consommation sur la période.</text>';
+  if (total <= 0) s += '<text x="176" y="40" class="rep-legende">Aucune consommation sur la période.</text>';
   s += '</svg>';
   return s;
 }
