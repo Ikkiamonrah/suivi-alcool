@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.12 : graphique cumulé retravaillé : échelle en ordonnée adaptée au
+   maximum de la courbe (finer gradation), le seuil de repère n'étire plus
+   l'échelle ; la ligne de seuil et la ligne d'objectif ne sont tracées que
+   lorsqu'elles tiennent dans l'échelle. */
 /* v1.0.11 : graphiques des statistiques (cumul et répartition) agrandis
    en hauteur pour une meilleure lisibilité. */
 /* v1.0.10 : onglet IA du bandeau affiché uniquement lorsqu'une clé API est
@@ -52,7 +56,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.11";
+const APPV = "1.0.12";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -611,11 +615,15 @@ function seriesPeriode(periode) {
   return { labels: buckets.map((b) => b.label), cumulUnites, cumulCout };
 }
 
-function arrondiMax(v) {
+/* Plafond d'échelle adapté au maximum de la courbe (v1.0.12) : plus fin que
+   l'ancien arrondi 1/2/5/10, qui portait par exemple 21 unités à 50. */
+function echelleMax(v) {
   if (v <= 1) return 1;
   const p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10));
-  const m = v / p;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) {
+    if (m * p >= v) return m * p;
+  }
+  return 10 * p;
 }
 
 function fmtAxe(v) {
@@ -628,8 +636,10 @@ function fmtAxe(v) {
 function graphSvg(cumul, labels, seuil, unite, objectif) {
   const W = 340, H = 220, GX = 40, GY = 16, GB = 30, GD = 14;
   const n = cumul.length;
-  const maxY0 = Math.max.apply(null, cumul.concat(seuil ? [seuil] : [0]).concat(objectif ? [objectif] : [0]));
-  const maxY = arrondiMax(maxY0 <= 0 ? 1 : maxY0);
+  /* Échelle adaptée au maximum de la courbe (v1.0.12) : le seuil et
+     l'objectif ne participent plus au calcul, ils ne sont tracés que
+     s'ils tiennent dans l'échelle. */
+  const maxY = echelleMax(Math.max.apply(null, cumul));
   const iw = W - GX - GD, ih = H - GY - GB;
   const x = (i) => GX + (n <= 1 ? iw / 2 : (iw * i) / (n - 1));
   const y = (v) => GY + ih * (1 - Math.min(v, maxY) / maxY);
