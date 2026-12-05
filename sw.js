@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.6";
-const NOTES = "Assistant IA (Mistral AI ou Gemini), export CSV et calendrier (.ics), bilan hebdomadaire par notification, alerte de seuil proche, journées sans alcool déclarées, badges de jalons, tendance sur quatre semaines et jour le plus fréquent, vue annuelle, prix payé réel, annulation de suppression, seuils personnalisés et premier jour de la semaine paramétrable.";
+const CACHE = "suivi-alcool-1.0.7";
+const NOTES = "Import de sauvegarde corrigé : fenêtre de confirmation interne (les boîtes natives restent muettes dans une application installée sur certains appareils), message explicite en cas de fichier invalide et champ fichier réarmé d'emblée.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
