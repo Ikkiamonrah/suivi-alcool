@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.10";
-const NOTES = "Onglet IA du bandeau affiché uniquement lorsqu'une clé API est renseignée dans les Réglages.";
+const CACHE = "suivi-alcool-1.0.11";
+const NOTES = "Statistiques : graphiques cumulé et répartition par type agrandis en hauteur pour une meilleure lisibilité.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
