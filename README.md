@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.12 : graphique cumulé retravaillé : échelle en ordonnée adaptée au maximum de la courbe (le seuil de repère n'étire plus l'échelle)
 - 1.0.11 : graphiques des statistiques (cumul et répartition par type) agrandis en hauteur pour une meilleure lisibilité
-- 1.0.10 : onglet IA du bandeau affiché uniquement lorsqu'une clé API est renseignée dans les Réglages, raccourci d'application sans clé retombant sur le journal
 
 ## Installation
 
