@@ -6,7 +6,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 ## Fonctionnalités
 
-- Ajout des consommations (date, type, contenance, degré, nombre de verres), heure de consommation et contexte facultatifs (repas, soirée entre amis, fête, stress) affichés dans le bandeau du journal, heure de saisie mémorisée, correction et suppression avec annulation immédiate depuis le toast ; fenêtre de confirmation interne pour l'import et la réinitialisation (aucune boîte de dialogue native)
+- Ajout des consommations (date, type, contenance, degré, nombre de verres), heure de consommation et contexte facultatifs (repas, soirée entre amis, fête, stress, professionnel) affichés dans le bandeau du journal, heure de saisie mémorisée, correction et suppression avec annulation immédiate depuis le toast ; fenêtre de confirmation interne pour l'import et la réinitialisation (aucune boîte de dialogue native)
 - Types d'alcool : bière, vin, spiritueux, cidre, cocktail, autre ; degré usuel pré-rempli par type ; contenances proposées par type, saisie libre possible
 - Présélections de contenances nommées par type (demi, pinte, verre de vin, shot, bouteille) : puces dans le formulaire d'ajout et libellés du sélecteur
 - Bouton Répéter sur chaque consommation du journal : la même consommation est ajoutée à la date du jour en un seul geste
@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.21 : le contexte de consommation gagne le choix Professionnel
 - 1.0.20 : heure de consommation et contexte facultatifs au formulaire, répartition par moment de la journée et par contexte dans les statistiques, résumé détaillé d'une journée par clic sur le calendrier
-- 1.0.19 : heure de saisie affichée dans le bandeau de chaque consommation du journal, à la suite de la date
 
 ## Installation
 

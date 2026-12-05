@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.20";
-const NOTES = "Formulaire : heure de consommation et contexte facultatifs. Statistiques : répartition par moment de la journée et par contexte. Calendrier : un clic sur un jour ouvre le résumé détaillé de la journée.";
+const CACHE = "suivi-alcool-1.0.21";
+const NOTES = "Le contexte de consommation gagne le choix Professionnel, au formulaire comme dans les statistiques.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
