@@ -206,6 +206,12 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .g-point { fill: var(--accent); }
 .g-vedette { stroke: var(--card); stroke-width: 2; }
 .g-seuil { stroke: #e5484d; stroke-width: 1.5; stroke-dasharray: 4 4; }
+/* Répartition par type (v1.0.9). */
+.rep-titre { fill: var(--muted2); font-size: 10px; letter-spacing: .3px; }
+.rep-total { fill: var(--fg); font-size: 15px; font-weight: 700; }
+.rep-unite { fill: var(--muted2); font-size: 9px; }
+.rep-legende { fill: var(--fg); font-size: 10.5px; }
+.rep-valeur { fill: var(--muted); font-size: 10.5px; }
 .comparatif { border-radius: 14px; border: var(--bl); background: var(--card);
   padding: 12px 14px; margin-top: 12px; }
 .comparatif b { display: block; font-size: 14.5px; margin-bottom: 4px; }

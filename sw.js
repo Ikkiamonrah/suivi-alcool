@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.8";
-const NOTES = "Bouton Importer une sauvegarde aligné visuellement sur les autres boutons de sauvegarde : rangée de type bouton, champ fichier masqué déclenché par programmation.";
+const CACHE = "suivi-alcool-1.0.9";
+const NOTES = "Statistiques : répartition par type d'alcool en anneau avec légende, sur la période active, en unités ou en euros.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

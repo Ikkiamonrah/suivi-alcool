@@ -12,7 +12,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 - Bouton Répéter sur chaque consommation du journal : la même consommation est ajoutée à la date du jour en un seul geste
 - Prix réellement payé, facultatif : il remplace le prix moyen du litre dans le calcul du coût
 - Unité d'alcool (10 g d'alcool pur) calculée automatiquement : unités = cl x degré/100 x 0,789
-- Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, totaux de la période, tendance par rapport à la moyenne des quatre dernières semaines, jour de la semaine le plus fréquent
+- Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, répartition par type d'alcool en anneau, totaux de la période, tendance par rapport à la moyenne des quatre dernières semaines, jour de la semaine le plus fréquent
 - Calendrier mensuel : quantités jour par jour, couleurs selon le seuil de repère quotidien du profil, totaux du mois, navigation entre les mois ; vue annuelle des douze mois d'un coup d'œil
 - Seuils de repère OMS par profil (21 unités par semaine pour un homme, 14 pour une femme) ou seuils personnalisés ; alerte dans le journal dès que la semaine atteint 80 % du seuil ; premier jour de la semaine paramétrable (lundi ou dimanche)
 - Suivi et motivation : série de jours sans alcool avec record personnel, badges de jalons (7, 30 et 90 jours), jours sans sur les 7 derniers jours, objectif hebdomadaire personnalisé avec progression dans les statistiques
@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.9 : statistiques complétées d'un graphique de répartition par type d'alcool : anneau avec légende sur la période active, en unités ou en euros
 - 1.0.8 : bouton Importer une sauvegarde aligné visuellement sur les autres boutons de sauvegarde : rangée de type bouton identique aux trois exports, champ fichier masqué déclenché par programmation
-- 1.0.7 : import de sauvegarde corrigé : fenêtre de confirmation interne (les boîtes natives restent muettes dans une application installée sur certains appareils), message explicite en cas de fichier invalide, champ fichier réarmé d'emblée
 
 ## Installation
 
