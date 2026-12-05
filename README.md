@@ -37,6 +37,14 @@ Application web de comptabilisation des consommations d'alcool, construite sur l
 - Version au format X.Y.Z : `APPV` dans `js/app.js`, `CACHE` dans `sw.js` et pied de page avancent ensemble ; chaque version porte un commentaire dans `js/app.js` et une `NOTES` dans `sw.js`.
 - Messages de commit : « Version X.Y.Z : ... ».
 
+## Historique des mises à jour
+
+- 1.0.4 : suivi et motivation : série de jours sans alcool avec record personnel, jours sans cochés dans le calendrier, objectif hebdomadaire personnalisé avec progression dans les statistiques, jours sans sur 7 jours glissants
+- 1.0.3 : graphiques affinés (aire en dégradé, grille à quatre niveaux, point du jour en vedette), application renommée « Suivi consommation alcool », icônes PNG générées automatiquement : installation en application depuis GitHub Pages
+- 1.0.2 : boutons du bandeau réparés (élément nav conforme au sélecteur), les vues Journal, Ajouter, Stats et Calendrier répondent de nouveau au toucher et au clic
+- 1.0.1 : pied de page standardisé (numéro de version) et vue Calendrier : quantités jour par jour, couleurs selon le seuil de repère, navigation entre les mois
+- 1.0.0 : création de l'application : journal, ajout et correction des consommations, types d'alcool, unités et coût, statistiques, seuils OMS, synchronisation GitHub et export/import JSON
+
 ## Installation en application
 
 Depuis https://ikkiamonrah.github.io/suivi-alcool/, le navigateur propose d'installer l'application : Android et ordinateur (« Installer l'application » dans le menu), iOS (Partager puis « Sur l'écran d'accueil »). Les icônes PNG `icon-192.png` et `icon-512.png` requises par le manifeste sont générées automatiquement dans le dépôt par GitHub Actions via `scripts/icones.js` : aucune manipulation n'est nécessaire.
