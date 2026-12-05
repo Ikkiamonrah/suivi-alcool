@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.17";
-const NOTES = "Service worker : l'ouverture de l'application charge la page à jour depuis le réseau ; la barre de filtres du journal reste unique, en tête de la vue, désormais séparée des mini-statistiques par un espace vertical accru.";
+const CACHE = "suivi-alcool-1.0.18";
+const NOTES = "Journal : la rangée de badges de jalons (7, 30 et 90 jours sans alcool) est retirée de la vue Journal ; seuls les filtres de période en tête de vue demeurent.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

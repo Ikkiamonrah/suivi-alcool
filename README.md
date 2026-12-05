@@ -15,7 +15,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 - Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, répartition par type d'alcool en anneau, totaux de la période, tendance par rapport à la moyenne des quatre dernières semaines, jour de la semaine le plus fréquent
 - Calendrier mensuel : quantités jour par jour, couleurs selon le seuil de repère quotidien du profil, totaux du mois, navigation entre les mois ; vue annuelle des douze mois d'un coup d'œil
 - Seuils de repère OMS par profil (21 unités par semaine pour un homme, 14 pour une femme) ou seuils personnalisés ; alerte dans le journal dès que la semaine atteint 80 % du seuil ; premier jour de la semaine paramétrable (lundi ou dimanche)
-- Suivi et motivation : série de jours sans alcool avec record personnel, badges de jalons (7, 30 et 90 jours), jours sans sur les 7 derniers jours, objectif hebdomadaire personnalisé avec progression dans les statistiques
+- Suivi et motivation : série de jours sans alcool avec record personnel, jours sans sur les 7 derniers jours, objectif hebdomadaire personnalisé avec progression dans les statistiques
 - Journées sans alcool déclarées d'un geste dans le journal : l'intention du jour est marquée, tenue tant qu'aucune consommation n'est enregistrée, et comptée dans les statistiques
 - Bilan hebdomadaire par notification locale : récapitulatif de la semaine écoulée à la première ouverture du premier jour de la semaine
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos consommations et votre budget, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.18 : suppression de la rangée de badges de jalons sous le bloc de motivation de la vue Journal, confondue avec une seconde barre de filtres
 - 1.0.17 : espacement vertical accru entre la barre de filtres du journal et les mini-statistiques en tête de la vue Journal
-- 1.0.16 : correctif du service worker : l'application recharge à chaque ouverture la page à jour depuis le réseau, éliminant tout affichage périmé de la vue Journal
 
 ## Installation
 
