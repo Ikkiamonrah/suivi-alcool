@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.14 : journal doté de filtres de période (7, 30 ou 90 jours, ou tout
+   l'historique) : la liste se limite aux consommations des N derniers jours
+   (borne incluse), avec un message dédié quand la période est vide. */
 /* v1.0.13 : statistiques, seuils de repère OMS présentés dans une tuile
    (carte comparatif) alignée sur les cartes du menu Stats. */
 /* v1.0.12 : graphique cumulé retravaillé : échelle en ordonnée adaptée au
@@ -58,7 +61,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.13";
+const APPV = "1.0.14";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -516,7 +519,21 @@ function echapper(t) {
 function fmt1(n) { return n.toFixed(1).replace(".", ","); }
 function fmt2(n) { return n.toFixed(2).replace(".", ","); }
 
+/* Filtres de période du journal (v1.0.14) : "tout" par défaut, sinon le
+   nombre de jours affichés (borne du jour inclus, jusqu'à N-1 jours en arrière). */
+const PERIODES_JOURNAL = [["tout", "Tout"], ["7", "7 jours"], ["30", "30 jours"], ["90", "90 jours"]];
+let journalPeriode = "tout";
+
+function majFiltresJournal() {
+  const barre = document.getElementById("journal-filtres");
+  if (!barre) return;
+  barre.innerHTML = PERIODES_JOURNAL.map(([v, lib]) =>
+    '<button type="button" data-p="' + v + '" class="' + (journalPeriode === v ? "act" : "") + '">' + lib + "</button>"
+  ).join("");
+}
+
 function rendreConso() {
+  majFiltresJournal();
   const jour = consoDuJour();
   const sem = consoSemaine();
   document.getElementById("mini-jour").textContent = fmt1(jour.unites) + " unité" + (jour.unites >= 2 ? "s" : "");
@@ -547,9 +564,19 @@ function rendreConso() {
   /* Journée sans alcool déclarée (v1.0.6). */
   rendreJourSans();
   const liste = document.getElementById("liste-conso");
-  const items = state.items.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
+  /* v1.0.14 : filtrage de la liste selon la période choisie, aujourd'hui compris. */
+  let visibles = state.items;
+  if (journalPeriode !== "tout") {
+    const borne = new Date();
+    borne.setDate(borne.getDate() - (Number(journalPeriode) - 1));
+    const limite = isoDate(borne);
+    visibles = state.items.filter((it) => it.date >= limite);
+  }
+  const items = visibles.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
   if (!items.length) {
-    liste.innerHTML = '<div class="vue-vide">Aucune consommation enregistrée.<br />Ajoutez-en une avec le bouton Ajouter.</div>';
+    liste.innerHTML = journalPeriode === "tout"
+      ? '<div class="vue-vide">Aucune consommation enregistrée.<br />Ajoutez-en une avec le bouton Ajouter.</div>'
+      : '<div class="vue-vide">Aucune consommation sur les ' + journalPeriode + ' derniers jours.</div>';
     return;
   }
   liste.innerHTML = items.map((it) => {
@@ -1432,6 +1459,14 @@ function brancherEvenements() {
     if (btn.dataset.action === "modifier") modifierConso(carte.getAttribute("data-id"));
     else if (btn.dataset.action === "repeter") repeterConso(carte.getAttribute("data-id"));
     else if (btn.dataset.action === "supprimer") supprimerConso(carte.getAttribute("data-id"));
+  });
+
+  /* Filtres de période du journal (v1.0.14). */
+  document.getElementById("journal-filtres").addEventListener("click", (e) => {
+    const v = e.target && e.target.dataset ? e.target.dataset.p : null;
+    if (!v) return;
+    journalPeriode = v;
+    rendreConso();
   });
 
   document.getElementById("f-type").addEventListener("change", () => {
