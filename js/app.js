@@ -33,6 +33,9 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.10 : onglet IA du bandeau affiché uniquement lorsqu'une clé API est
+   renseignée dans les Réglages ; le raccourci d'application sans clé
+   retombe sur le journal. */
 /* v1.0.9 : statistiques complétées d'un graphique de répartition par type
    d'alcool (anneau avec légende) sur la période active, en unités ou
    en euros. */
@@ -47,7 +50,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.9";
+const APPV = "1.0.10";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -1029,6 +1032,17 @@ function lireChampsIa() {
     provider: document.getElementById("ia-fournisseur").value === "gemini" ? "gemini" : "mistral",
     key: document.getElementById("ia-cle").value.trim(),
   });
+  majMenuIa();
+}
+
+/* Onglet IA masqué sans clé (v1.0.10) : le bouton du bandeau n'apparaît
+   que si une clé API est renseignée ; renvoie la présence de la clé. */
+function majMenuIa() {
+  const cleIa = iaConfig().key;
+  for (const b of document.querySelectorAll(".nav button")) {
+    if (b.dataset.vue === "ia") b.style.display = cleIa ? "" : "none";
+  }
+  return cleIa;
 }
 
 /* Appel du fournisseur choisi : Mistral AI ou Gemini (schéma des autres
@@ -1511,9 +1525,10 @@ document.getElementById("pied-version").textContent = APP + " · version " + APP
 
 /* Vue demandée par l'URL (raccourcis d'application). */
 (function () {
+  const cleIa = majMenuIa();
   const p = new URLSearchParams(location.search);
   const vue = p.get("vue");
-  if (vue === "ajouter" || vue === "stats" || vue === "calendrier" || vue === "ia") vueActive = vue;
+  if (vue === "ajouter" || vue === "stats" || vue === "calendrier" || (vue === "ia" && cleIa)) vueActive = vue;
 })();
 allerVue(vueActive);
 
