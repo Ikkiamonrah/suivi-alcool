@@ -18,9 +18,13 @@
    niveaux, repères rapprochés sur l'axe des jours, point du jour en vedette),
    application renommée « Suivi consommation alcool », icônes PNG générées
    par GitHub Actions : installation en application depuis GitHub Pages. */
+/* v1.0.4 : suivi et motivation : série de jours sans alcool avec record
+   personnel, jours sans marqués d'un coche dans le calendrier, objectif
+   hebdomadaire personnalisé (unités max) avec progression dans les stats,
+   indicateur des jours sans consommation sur 7 jours glissants. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.3";
+const APPV = "1.0.4";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -76,6 +80,7 @@ function chargerDonnees() {
         items: v.items,
         prix: Object.assign(prixDefaut(), v.prix || {}),
         profil: v.profil === "femme" ? "femme" : "homme",
+        objectif: v.objectif > 0 ? v.objectif : null,
       };
     }
   } catch (e) { /* stockage illisible : repli silencieux sur l'état vide */ }
@@ -137,6 +142,58 @@ function consoSemaine() {
   for (let i = 6; i >= 0; i--) { const j = new Date(d); j.setDate(d.getDate() - i); refs.push(isoDate(j)); }
   const s = new Set(refs);
   return totalItems((it) => s.has(it.date));
+}
+
+/* ---------- Jours sans alcool (v1.0.4) ---------- */
+
+function datesAvecConso() {
+  const s = new Set();
+  for (const it of state.items) s.add(it.date);
+  return s;
+}
+
+/* Série en cours : jours consécutifs sans consommation, en remontant
+   depuis aujourd'hui jusqu'à la dernière consommation enregistrée. */
+function serieJoursSans() {
+  const avec = datesAvecConso();
+  if (!avec.size) return 0;
+  const d = new Date();
+  let n = 0;
+  while (!avec.has(isoDate(d)) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+/* Record : plus longue suite de jours sans consommation depuis la
+   première consommation enregistrée. */
+function recordJoursSans() {
+  const avec = datesAvecConso();
+  if (!avec.size) return 0;
+  const dates = Array.from(avec).sort();
+  const d = new Date(dates[0] + "T00:00:00");
+  const fin = new Date();
+  let record = 0, serie = 0;
+  while (d <= fin) {
+    if (avec.has(isoDate(d))) serie = 0;
+    else { serie++; if (serie > record) record = serie; }
+    d.setDate(d.getDate() + 1);
+  }
+  return record;
+}
+
+/* Jours sans consommation sur les 7 derniers jours glissants,
+   à partir de la première consommation enregistrée. */
+function joursSans7() {
+  const avec = datesAvecConso();
+  if (!avec.size) return 0;
+  const premierIso = Array.from(avec).sort()[0];
+  const d = new Date();
+  let n = 0;
+  for (let i = 0; i < 7; i++) {
+    const cle = isoDate(d);
+    if (!avec.has(cle) && cle >= premierIso) n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
 }
 
 function remplirTypes() {
@@ -247,6 +304,10 @@ function rendreConso() {
   document.getElementById("mini-jour").textContent = fmt1(jour.unites) + " unité" + (jour.unites >= 2 ? "s" : "");
   document.getElementById("mini-semaine").textContent = fmt1(sem.unites) + " unité" + (sem.unites >= 2 ? "s" : "");
   document.getElementById("mini-cout").textContent = fmt2(sem.cout) + " €";
+  document.getElementById("mot-serie").textContent = String(serieJoursSans());
+  const rec = recordJoursSans();
+  document.getElementById("mot-record").textContent = "Record : " + rec + (rec > 1 ? " jours" : " jour");
+  document.getElementById("mot-7j").textContent = joursSans7() + "/7";
   const liste = document.getElementById("liste-conso");
   const items = state.items.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1));
   if (!items.length) {
@@ -328,10 +389,10 @@ function fmtAxe(v) {
   return v.toFixed(1).replace(".", ",");
 }
 
-function graphSvg(cumul, labels, seuil, unite) {
+function graphSvg(cumul, labels, seuil, unite, objectif) {
   const W = 340, H = 168, GX = 40, GY = 16, GB = 30, GD = 14;
   const n = cumul.length;
-  const maxY0 = Math.max.apply(null, cumul.concat(seuil ? [seuil] : [0]));
+  const maxY0 = Math.max.apply(null, cumul.concat(seuil ? [seuil] : [0]).concat(objectif ? [objectif] : [0]));
   const maxY = arrondiMax(maxY0 <= 0 ? 1 : maxY0);
   const iw = W - GX - GD, ih = H - GY - GB;
   const x = (i) => GX + (n <= 1 ? iw / 2 : (iw * i) / (n - 1));
@@ -366,6 +427,11 @@ function graphSvg(cumul, labels, seuil, unite) {
     ligneSeuil = '<line x1="' + GX + '" y1="' + y(seuil).toFixed(1) + '" x2="' + (W - GD) + '" y2="' + y(seuil).toFixed(1) + '" class="g-seuil" />' +
       '<text x="' + (GX + 6) + '" y="' + (y(seuil) - 5).toFixed(1) + '" class="g-axe">seuil ' + String(seuil) + "</text>";
   }
+  let ligneObjectif = "";
+  if (objectif && objectif <= maxY) {
+    ligneObjectif = '<line x1="' + GX + '" y1="' + y(objectif).toFixed(1) + '" x2="' + (W - GD) + '" y2="' + y(objectif).toFixed(1) + '" class="g-objectif" />' +
+      '<text x="' + (GX + 6) + '" y="' + (y(objectif) + 13).toFixed(1) + '" class="g-axe">objectif ' + fmtAxe(objectif) + "</text>";
+  }
   return (
     '<svg viewBox="0 0 ' + W + " " + H + '" class="graphique" role="img" aria-label="Cumul ' + echapper(unite) + '">' +
       '<defs><linearGradient id="g-grad" x1="0" y1="0" x2="0" y2="1">' +
@@ -375,7 +441,7 @@ function graphSvg(cumul, labels, seuil, unite) {
       grille +
       '<path d="' + aire + '" class="g-aire" />' +
       '<path d="' + pts + '" class="g-ligne" />' +
-      marqueurs + vedette + ligneSeuil + axeX +
+      marqueurs + vedette + ligneSeuil + ligneObjectif + axeX +
     "</svg>"
   );
 }
@@ -395,7 +461,8 @@ function rendreStats() {
   for (const b of document.querySelectorAll("[data-metrique]")) b.classList.toggle("act", b.dataset.metrique === metriqueStats);
   const cumul = metriqueStats === "unites" ? s.cumulUnites : s.cumulCout;
   const seuil = periodeStats === "semaine" && metriqueStats === "unites" ? SEUILS[state.profil].semaine : null;
-  document.getElementById("graph").innerHTML = graphSvg(cumul, s.labels, seuil, metriqueStats === "unites" ? "unités" : "euros");
+  const objSem = periodeStats === "semaine" && metriqueStats === "unites" && state.objectif > 0 ? state.objectif : null;
+  document.getElementById("graph").innerHTML = graphSvg(cumul, s.labels, seuil, metriqueStats === "unites" ? "unités" : "euros", objSem);
   const totalUnites = s.cumulUnites[s.cumulUnites.length - 1];
   const totalCout = s.cumulCout[s.cumulCout.length - 1];
   document.getElementById("stats-unites").textContent = fmt1(totalUnites) + " unités";
@@ -410,6 +477,23 @@ function rendreStats() {
     "<b>" + fmt1(uSem) + " unités cette semaine</b>" +
     "<span>Seuil de repère (profil " + state.profil + ") : " + seuilSemaine + " unités par semaine, " + SEUILS[state.profil].jour + " par jour.</span>" +
     "<span>" + niv.texte + "</span>";
+  const blocObj = document.getElementById("bloc-objectif");
+  if (state.objectif > 0) {
+    const obj = state.objectif;
+    const r = uSem / obj;
+    const nivObj = r <= 1 ? { cls: "niv-vert", texte: "Objectif respecté." } :
+      r <= 1.25 ? { cls: "niv-orange", texte: "Objectif dépassé de " + fmt1((r - 1) * 100) + " %." } :
+      { cls: "niv-rouge", texte: "Objectif nettement dépassé." };
+    blocObj.classList.remove("cachee");
+    blocObj.className = "comparatif " + nivObj.cls;
+    document.getElementById("obj-barre").style.width = Math.min(100, r * 100).toFixed(1) + "%";
+    document.getElementById("obj-texte").innerHTML =
+      "<b>Objectif personnel : " + Math.round(r * 100) + " %</b>" +
+      "<span>" + fmt1(uSem) + " unités cette semaine sur un maximum de " + fmt1(obj) + ". " + nivObj.texte + "</span>";
+  } else {
+    blocObj.classList.add("cachee");
+    blocObj.className = "comparatif cachee";
+  }
 }
 
 /* ---------- Rendu : calendrier ---------- */
@@ -437,15 +521,19 @@ function rendreCalendrier() {
   const nbJours = new Date(ref.an, ref.mois + 1, 0).getDate();
   const decal = (new Date(ref.an, ref.mois, 1).getDay() + 6) % 7; /* lundi = 0 */
   document.getElementById("cal-mois").textContent = MOIS_LONGS[ref.mois] + " " + ref.an;
+  const avec = datesAvecConso();
+  const aujIso = isoDate(auj);
+  const premierIso = avec.size ? Array.from(avec).sort()[0] : null;
   let html = "";
   for (let i = 0; i < decal; i++) html += '<div class="cal-jour cal-creux"></div>';
   for (let j = 1; j <= nbJours; j++) {
     const cle = ref.an + "-" + pad2(ref.mois + 1) + "-" + pad2(j);
     const t = totalItems((it) => it.date === cle);
     const niv = niveauJour(t.unites);
-    html += '<div class="cal-jour' + (niv > 0 ? " cal-" + niv : "") + '" title="' + dateFr(cle) +
-      (t.unites > 0 ? " : " + fmt1(t.unites) + " unité" + (t.unites >= 2 ? "s" : "") + " · " + fmt2(t.cout) + " €" : "") + '">' +
-      "<b>" + j + "</b>" + (t.unites > 0 ? "<span>" + fmt1(t.unites) + "</span>" : "") + "</div>";
+    const sans = t.unites <= 0 && cle <= aujIso && premierIso && cle >= premierIso;
+    html += '<div class="cal-jour' + (niv > 0 ? " cal-" + niv : sans ? " cal-sans" : "") + '" title="' + dateFr(cle) +
+      (t.unites > 0 ? " : " + fmt1(t.unites) + " unité" + (t.unites >= 2 ? "s" : "") + " · " + fmt2(t.cout) + " €" : sans ? " : sans consommation" : "") + '">' +
+      "<b>" + j + "</b>" + (t.unites > 0 ? "<span>" + fmt1(t.unites) + "</span>" : sans ? '<span class="cal-check">✓</span>' : "") + "</div>";
   }
   document.getElementById("cal-grille").innerHTML = html;
   const tot = totauxMois(ref.an, ref.mois);
@@ -499,6 +587,7 @@ function importerSauvegarde(texte) {
     items: donnees.items,
     prix: Object.assign(prixDefaut(), donnees.prix || {}),
     profil: donnees.profil === "femme" ? "femme" : "homme",
+    objectif: donnees.objectif > 0 ? donnees.objectif : null,
   };
   sauvegarder();
   rendreConso();
@@ -580,6 +669,7 @@ async function ghRecuperer(auto) {
       items: d.items,
       prix: Object.assign(prixDefaut(), d.prix || {}),
       profil: d.profil === "femme" ? "femme" : "homme",
+      objectif: d.objectif > 0 ? d.objectif : null,
     };
     sauvegarder();
     c.dernierSha = j.sha;
@@ -656,6 +746,7 @@ async function majCarte() {
 function remplirReglages() {
   remplirChampsGh();
   document.getElementById("profil").value = state.profil;
+  document.getElementById("objectif").value = state.objectif > 0 ? String(state.objectif) : "";
   for (const t of TYPES) {
     const el = document.getElementById("prix-" + t.id);
     if (el) el.value = String(state.prix[t.id] !== undefined ? state.prix[t.id] : t.prix);
@@ -665,6 +756,8 @@ function remplirReglages() {
 function lireReglages() {
   lireChampsGh();
   state.profil = document.getElementById("profil").value === "femme" ? "femme" : "homme";
+  const obj = Number(document.getElementById("objectif").value);
+  state.objectif = obj > 0 ? obj : null;
   for (const t of TYPES) {
     const el = document.getElementById("prix-" + t.id);
     if (el) {
@@ -744,7 +837,7 @@ function brancherEvenements() {
     if (!confirm("Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?")) return;
     localStorage.removeItem(DATA_KEY);
     localStorage.removeItem(GH_KEY);
-    state = { items: [], prix: prixDefaut(), profil: "homme" };
+    state = { items: [], prix: prixDefaut(), profil: "homme", objectif: null };
     editionId = null;
     sauvegarder();
     remplirFormulaire(null);

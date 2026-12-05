@@ -33,6 +33,18 @@
         <div><b id="mini-semaine">0</b><span>Cette semaine</span></div>
         <div><b id="mini-cout">0</b><span>Coût 7 jours</span></div>
       </div>
+      <div class="motivation">
+        <div class="mot-bloc">
+          <b id="mot-serie">0</b>
+          <span>jours sans alcool</span>
+          <em id="mot-record">Record : 0 jour</em>
+        </div>
+        <div class="mot-bloc">
+          <b id="mot-7j">0/7</b>
+          <span>jours sans sur 7 jours</span>
+          <em>Semaine glissante</em>
+        </div>
+      </div>
       <div id="liste-conso"></div>
     </section>
 
@@ -90,7 +102,11 @@
         <div><b id="stats-cout">0</b><span>Coût sur la période</span></div>
       </div>
       <div id="comparatif" class="comparatif niv-neutre"></div>
-      <p class="aide">Seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme. Au-delà, la consommation devient à risque. Ces repères sont indicatifs et ne remplacent pas un avis médical.</p>
+      <div id="bloc-objectif" class="comparatif cachee">
+        <div class="obj-barre"><i id="obj-barre"></i></div>
+        <div id="obj-texte"></div>
+      </div>
+      <p class="aide">Seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme. Au-delà, la consommation devient à risque. Un objectif hebdomadaire personnel peut être fixé dans les Réglages. Ces repères sont indicatifs et ne remplacent pas un avis médical.</p>
     </section>
 
     <!-- Vue Calendrier (v1.0.1) -->
@@ -108,12 +124,13 @@
         <div><b id="cal-cout">0</b><span>Coût sur le mois</span></div>
       </div>
       <div class="cal-legende">
+        <span><i class="cal-sans"></i>Jour sans alcool</span>
         <span><i class="cal-1"></i>Sous la moitié du repère</span>
         <span><i class="cal-2"></i>Sous le repère</span>
         <span><i class="cal-3"></i>Au-delà du repère</span>
         <span><i class="cal-4"></i>Nettement au-delà</span>
       </div>
-      <p class="aide">Chaque jour affiche les unités d'alcool consommées. La couleur compare au seuil de repère quotidien du profil : 3 unités pour un homme, 2 pour une femme.</p>
+      <p class="aide">Chaque jour affiche les unités d'alcool consommées. La couleur compare au seuil de repère quotidien du profil : 3 unités pour un homme, 2 pour une femme. Un coche signale un jour sans consommation enregistrée.</p>
     </section>
   </main>
 
@@ -142,6 +159,8 @@
           <option value="homme">Homme (21 unités par semaine)</option>
           <option value="femme">Femme (14 unités par semaine)</option>
         </select>
+        <label for="objectif">Objectif hebdomadaire (unités max, vide = aucun)</label>
+        <input type="number" id="objectif" min="1" max="100" step="1" inputmode="numeric" placeholder="Ex. 10" />
       </div>
       <div class="grille-reglages" id="prix-moyens">
         <label for="prix-biere">Bière (EUR par litre)</label>

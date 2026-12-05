@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.3";
-const NOTES = "Graphiques affinés (aire en dégradé, grille à quatre niveaux, point du jour en vedette), application renommée Suivi consommation alcool, icônes PNG générées automatiquement : installation en application depuis GitHub Pages.";
+const CACHE = "suivi-alcool-1.0.4";
+const NOTES = "Suivi et motivation : série de jours sans alcool avec record personnel, jours sans cochés dans le calendrier, objectif hebdomadaire personnalisé et jours sans sur 7 jours glissants.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

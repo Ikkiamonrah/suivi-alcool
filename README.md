@@ -11,6 +11,7 @@ Application web de comptabilisation des consommations d'alcool, construite sur l
 - Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, totaux de la période.
 - Calendrier mensuel : quantités consommées visibles jour par jour, couleurs selon le seuil de repère quotidien du profil, totaux du mois, navigation entre les mois.
 - Comparatif aux seuils de repère OMS : 21 unités par semaine (3 par jour) pour un homme, 14 par semaine (2 par jour) pour une femme ; profil sélectionnable dans les Réglages.
+- Suivi et motivation : série de jours sans alcool avec record personnel, indicateur des jours sans sur les 7 derniers jours, jours sans consommation cochés dans le calendrier, objectif hebdomadaire personnalisé (unités max) avec barre de progression dans les statistiques.
 - Réglages standard du projet : thème sombre/clair/système, export et import JSON, synchronisation GitHub (envoi et récupération, sauvegarde automatique toutes les 5 minutes), indicateur hors ligne, carte de mise à jour.
 - Pied de page standard du projet : numéro de version en fin de contenu.
 - Raccourcis d'application : Nouvelle consommation (`?vue=ajouter`), Statistiques (`?vue=stats`), Calendrier (`?vue=calendrier`).
