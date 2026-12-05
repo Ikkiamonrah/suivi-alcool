@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.21";
-const NOTES = "Le contexte de consommation gagne le choix Professionnel, au formulaire comme dans les statistiques.";
+const CACHE = "suivi-alcool-1.0.22";
+const NOTES = "Le menu Ajouter adopte l'icône de la collection de vinyles ; les statistiques gagnent un anneau de répartition par contexte.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

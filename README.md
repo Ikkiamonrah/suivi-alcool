@@ -12,7 +12,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 - Bouton Répéter sur chaque consommation du journal : la même consommation est ajoutée à la date du jour en un seul geste
 - Prix réellement payé, facultatif : il remplace le prix moyen du litre dans le calcul du coût
 - Unité d'alcool (10 g d'alcool pur) calculée automatiquement : unités = cl x degré/100 x 0,789
-- Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, répartition par type d'alcool en anneau, répartition par moment de la journée et par contexte, totaux de la période, tendance par rapport à la moyenne des quatre dernières semaines, jour de la semaine le plus fréquent
+- Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, répartition par type d'alcool et par contexte en anneaux, répartition par moment de la journée et par contexte, totaux de la période, tendance par rapport à la moyenne des quatre dernières semaines, jour de la semaine le plus fréquent
 - Calendrier mensuel : quantités jour par jour, couleurs selon le seuil de repère quotidien du profil, totaux du mois, navigation entre les mois ; un clic sur un jour ouvre le résumé détaillé de la journée (consommations, heures, contextes, coût) ; vue annuelle des douze mois d'un coup d'œil
 - Seuils de repère OMS par profil (21 unités par semaine pour un homme, 14 pour une femme) ou seuils personnalisés ; alerte dans le journal dès que la semaine atteint 80 % du seuil ; premier jour de la semaine paramétrable (lundi ou dimanche)
 - Suivi et motivation : série de jours sans alcool avec record personnel, jours sans sur les 7 derniers jours, objectif hebdomadaire personnalisé avec progression dans les statistiques
@@ -26,8 +26,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.22 : icône du menu Ajouter alignée sur celle de la collection de vinyles, anneau de répartition par contexte dans les statistiques
 - 1.0.21 : le contexte de consommation gagne le choix Professionnel
-- 1.0.20 : heure de consommation et contexte facultatifs au formulaire, répartition par moment de la journée et par contexte dans les statistiques, résumé détaillé d'une journée par clic sur le calendrier
 
 ## Installation
 
