@@ -33,6 +33,10 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.27 : espacement standard dans la vue Journal : 14 px entre tous
+   les blocs (filtres, mini-stats, motivation, tuile de journée sans
+   alcool, cartes de consommation), la tuile de déclaration ne colle plus
+   aux consommations voisines et les cartes ne se resserrent pas. */
 /* v1.0.26 : les légendes des anneaux de répartition (type et contexte)
    passent à une colonne : le libellé sur une ligne, la valeur juste
    dessous, plus aucun chevauchement avec un libellé long comme
@@ -103,7 +107,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.26";
+const APPV = "1.0.27";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
