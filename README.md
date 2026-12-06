@@ -27,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.27 : espacement standard de 14 px entre tous les blocs du journal, la tuile de déclaration d'une journée sans alcool respire comme les autres cartes
 - 1.0.26 : légendes des anneaux de répartition sans chevauchement, la valeur s'affiche sous le libellé
-- 1.0.25 : menu Conseil entre Calendrier et IA, conseil renouvelé chaque jour avec bouton de renouvellement immédiat
 
 ## Installation
 

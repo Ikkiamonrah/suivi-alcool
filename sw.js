@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.26";
-const NOTES = "Statistiques : les légendes des anneaux de répartition affichent la valeur sous chaque libellé, un libellé long comme Cadre professionnel ne chevauche plus la valeur.";
+const CACHE = "suivi-alcool-1.0.27";
+const NOTES = "Journal : espacement standard de 14 px entre tous les blocs, la tuile de déclaration d'une journée sans alcool et les consommations voisines sont désormais régulièrement espacées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
