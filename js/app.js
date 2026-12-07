@@ -39,6 +39,8 @@
    copié par Répéter ; il s'affiche dans le bandeau de la carte du journal
    et dans le résumé du jour du calendrier, sans entrer dans les
    statistiques (donnée libre, non catégorisée). */
+/* v1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémente
+   désormais le deuxième chiffre de la version. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -120,7 +122,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.29";
+const APPV = "1.1.0";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
