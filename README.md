@@ -6,7 +6,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 ## Fonctionnalités
 
-- Ajout des consommations (date, type, contenance, degré, nombre de verres), heure de consommation et contexte facultatifs (cadre professionnel, en famille, entre amis, fête, stress) affichés dans le bandeau du journal, heure de saisie mémorisée, correction et suppression avec annulation immédiate depuis le toast ; journal rangé dans l'ordre chronologique, une consommation non horodatée suivant l'heure de sa déclaration ; journal regroupé par semaine : chaque groupe replié affiche un résumé (nombre de consommations, unités, coût) et se déplie d'un geste pour lire les saisies individuelles ; fenêtre de confirmation interne pour l'import et la réinitialisation (aucune boîte de dialogue native)
+- Ajout des consommations (date, type, contenance, degré, nombre de verres), heure de consommation, contexte et déclencheur libres facultatifs (cadre professionnel, en famille, entre amis, fête, stress ; ce qui a mené à la consommation, en toutes lettres) affichés dans le bandeau du journal, heure de saisie mémorisée, correction et suppression avec annulation immédiate depuis le toast ; journal rangé dans l'ordre chronologique, une consommation non horodatée suivant l'heure de sa déclaration ; journal regroupé par semaine : chaque groupe replié affiche un résumé (nombre de consommations, unités, coût) et se déplie d'un geste pour lire les saisies individuelles ; fenêtre de confirmation interne pour l'import et la réinitialisation (aucune boîte de dialogue native)
 - Types d'alcool : bière, vin, spiritueux, cidre, cocktail, autre ; degré usuel pré-rempli par type ; contenances proposées par type, saisie libre possible
 - Présélections de contenances nommées par type (demi, pinte, verre de vin, shot, bouteille) : puces dans le formulaire d'ajout et libellés du sélecteur
 - Bouton Répéter sur chaque consommation du journal : la même consommation est ajoutée à la date du jour en un seul geste
@@ -27,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.29 : champ libre déclencheur facultatif au formulaire sous le contexte, affiché dans le bandeau du journal et le résumé du jour
 - 1.0.28 : journal regroupé par semaine, chaque groupe replié montre un résumé (nombre, unités, coût) et se déplie pour lire les saisies individuelles
-- 1.0.27 : espacement standard de 14 px entre tous les blocs du journal, la tuile de déclaration d'une journée sans alcool respire comme les autres cartes
 
 ## Installation
 
