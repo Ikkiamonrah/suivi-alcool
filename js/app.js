@@ -33,6 +33,12 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.29 : champ libre déclencheur au formulaire, sous le contexte :
+   ce qui a mené à la consommation (fin de journée, invitation, stress),
+   facultatif, mémorisé avec la consommation, conservé à la correction et
+   copié par Répéter ; il s'affiche dans le bandeau de la carte du journal
+   et dans le résumé du jour du calendrier, sans entrer dans les
+   statistiques (donnée libre, non catégorisée). */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -114,7 +120,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.28";
+const APPV = "1.0.29";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -477,6 +483,8 @@ function remplirFormulaire(item) {
   /* v1.0.20 : heure de consommation et contexte facultatifs. */
   document.getElementById("f-heure").value = item && item.heure ? item.heure : "";
   document.getElementById("f-contexte").value = item && item.contexte ? item.contexte : "";
+  /* v1.0.29 : déclencheur libre, restitué à la correction. */
+  document.getElementById("f-declencheur").value = item && item.declencheur ? item.declencheur : "";
   document.getElementById("titre-ajout").textContent = item ? "Modifier la consommation" : "Nouvelle consommation";
   document.getElementById("btn-valider").textContent = item ? "Enregistrer" : "Ajouter";
   document.getElementById("btn-annuler").classList.toggle("cachee", !item);
@@ -499,6 +507,8 @@ function soumettreConso() {
   /* v1.0.20 : heure de consommation et contexte facultatifs. */
   const heureVal = /^\d{2}:\d{2}$/.test(document.getElementById("f-heure").value) ? document.getElementById("f-heure").value : null;
   const contexteVal = document.getElementById("f-contexte").value && CONTEXTES[document.getElementById("f-contexte").value] ? document.getElementById("f-contexte").value : null;
+  /* v1.0.29 : déclencheur libre, texte écourté aux espaces près. */
+  const declencheurVal = (document.getElementById("f-declencheur").value || "").trim() ? (document.getElementById("f-declencheur").value || "").trim() : null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Choisissez une date valide."); return; }
   if (!(cl > 0 && cl <= 5000)) { toast("Choisissez une contenance valide."); return; }
   if (!(degre > 0 && degre <= 90)) { toast("Choisissez un degré valide (0,5 à 90)."); return; }
@@ -506,10 +516,10 @@ function soumettreConso() {
   if (prixPaye < 0 || prixPaye > 10000) { toast("Prix payé invalide."); return; }
   if (editionId) {
     const it = state.items.find((x) => x.id === editionId);
-    if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; it.prixPaye = prixPaye > 0 ? prixPaye : null; it.heure = heureVal; it.contexte = contexteVal; }
+    if (it) { it.date = date; it.type = type; it.cl = cl; it.degre = degre; it.qte = qte; it.prixPaye = prixPaye > 0 ? prixPaye : null; it.heure = heureVal; it.contexte = contexteVal; it.declencheur = declencheurVal; }
     toast("Consommation corrigée.");
   } else {
-    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte, prixPaye: prixPaye > 0 ? prixPaye : null, heure: heureVal, contexte: contexteVal, saisie: heureSaisie() });
+    state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date, type, cl, degre, qte, prixPaye: prixPaye > 0 ? prixPaye : null, heure: heureVal, contexte: contexteVal, declencheur: declencheurVal, saisie: heureSaisie() });
     toast("Consommation ajoutée (" + unitesPour(cl, degre, qte).toFixed(1).replace(".", ",") + " unités).");
   }
   editionId = null;
@@ -553,7 +563,7 @@ function supprimerConso(id) {
 function repeterConso(id) {
   const it = state.items.find((x) => x.id === id);
   if (!it) return;
-  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1, prixPaye: it.prixPaye > 0 ? it.prixPaye : null, contexte: it.contexte || null, saisie: heureSaisie() });
+  state.items.push({ id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), date: isoDate(new Date()), type: it.type, cl: it.cl, degre: it.degre, qte: it.qte || 1, prixPaye: it.prixPaye > 0 ? it.prixPaye : null, contexte: it.contexte || null, declencheur: it.declencheur || null, saisie: heureSaisie() });
   sauvegarder();
   rendreConso();
   toast("Consommation répétée (aujourd'hui, " + fmt1(unitesPour(it.cl, it.degre, it.qte || 1)) + " unités).");
@@ -724,7 +734,7 @@ function carteConso(it) {
       '<div class="conso-tete">' +
         "<b>" + dateFr(it.date) + "</b>" +
         (it.saisie ? '<span class="conso-heure">saisie à ' + heureFr(it.saisie) + "</span>" : "") +
-        '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %" + (it.heure ? " · à " + heureFr(it.heure) : "") + (it.contexte ? " (" + libelleContexte(it.contexte) + ")" : "") + "</span>" +
+        '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %" + (it.heure ? " · à " + heureFr(it.heure) : "") + (it.contexte ? " (" + libelleContexte(it.contexte) + ")" : "") + (it.declencheur ? " · déclencheur : " + echapper(it.declencheur) : "") + "</span>" +
       "</div>" +
       '<div class="conso-chiffres">' +
         "<span>" + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "") + "</span>" +
@@ -1192,7 +1202,7 @@ function ouvrirResumeJour(cle) {
         '<div class="conso-tete">' +
           "<b>" + (it.heure ? heureFr(it.heure) : "Heure non renseignée") + "</b>" +
           (it.contexte ? '<span class="conso-heure">' + libelleContexte(it.contexte) + "</span>" : "") +
-          '<span class="conso-desc">' + echapper(typ.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %</span>" +
+          '<span class="conso-desc">' + echapper(typ.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %" + (it.declencheur ? " · déclencheur : " + echapper(it.declencheur) : "") + "</span>" +
         "</div>" +
         '<div class="conso-chiffres">' +
           "<span>" + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "") + "</span>" +
