@@ -186,6 +186,18 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
    autres blocs de la vue, au-dessus comme au-dessous. */
 #vue-conso #bloc-jour-sans { margin-top: 0; margin-bottom: 14px; }
 #vue-conso #liste-conso .carte { margin-bottom: 14px; }
+/* v1.0.28 : journal regroupé par semaine. L'en-tête de groupe est un
+   bouton pleine largeur ; replié, le CSS masque les cartes du groupe
+   (elles restent dans le DOM), déplié elles réapparaissent. La marge
+   du groupe remplace celle des cartes internes : la dernière carte
+   n'ajoute pas d'espace sous le groupe. */
+#vue-conso .semaine { margin-bottom: 14px; }
+#vue-conso .semaine .carte.conso:last-child { margin-bottom: 0; }
+#vue-conso .semaine-tete { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; text-align: left; background: var(--btnsec); border: var(--bl); border-radius: 14px; padding: 10px 14px; cursor: pointer; font: inherit; color: inherit; }
+#vue-conso .semaine-tete b { font-size: 13.5px; }
+#vue-conso .semaine-resume { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); }
+#vue-conso .semaine-chevron { color: var(--accent); font-size: 13px; flex: none; }
+#vue-conso .semaine:not(.open) .carte.conso { display: none; }
 .conso-tete { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .conso-tete b { font-size: 14.5px; }
 .conso-heure { font-size: 12px; color: var(--muted2); }

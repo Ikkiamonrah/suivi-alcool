@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.0.27";
-const NOTES = "Journal : espacement standard de 14 px entre tous les blocs, la tuile de déclaration d'une journée sans alcool et les consommations voisines sont désormais régulièrement espacées.";
+const CACHE = "suivi-alcool-1.0.28";
+const NOTES = "Journal : consommations regroupées par semaine, chaque groupe se déplie pour lire les saisies individuelles.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
