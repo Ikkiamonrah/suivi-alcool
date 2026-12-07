@@ -33,6 +33,13 @@
    jour le plus fréquent, vue annuelle des douze mois, prix réellement
    payé en option, suppression avec annulation, seuils personnalisés et
    premier jour de la semaine paramétrable (lundi ou dimanche). */
+/* v1.0.28 : journal regroupé par semaine : les consommations de chaque
+   semaine (lundi à dimanche, la plus récente en tête) sont regroupées
+   sous un en-tête résumé (dates, nombre de consommations, unités et
+   coût) ; chaque groupe est replié par défaut, l'en-tête bascule
+   l'affichage des saisies individuelles sans re-rendu, l'état ouvert
+   est conservé d'un rendu à l'autre et les cartes restent rendues dans
+   le DOM pour garder les actions déléguées liées. */
 /* v1.0.27 : espacement standard dans la vue Journal : 14 px entre tous
    les blocs (filtres, mini-stats, motivation, tuile de journée sans
    alcool, cartes de consommation), la tuile de déclaration ne colle plus
@@ -107,7 +114,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.0.27";
+const APPV = "1.0.28";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -178,6 +185,16 @@ function entetesSemaine() { return debutSemaineDimanche() ? ["S", "L", "M", "M",
 /* Date ISO du premier jour de la semaine civile en cours. */
 function debutSemaineIso() {
   const d = new Date();
+  const dec = debutSemaineDimanche() ? d.getDay() : (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - dec);
+  return isoDate(d);
+}
+
+/* v1.0.28 : date ISO du premier jour de la semaine civile contenant la
+   date donnée (lundi par défaut, dimanche selon le réglage de
+   l'application) ; regroupement du journal par semaine. */
+function debutSemaineDe(iso) {
+  const d = new Date(iso + "T12:00");
   const dec = debutSemaineDimanche() ? d.getDay() : (d.getDay() + 6) % 7;
   d.setDate(d.getDate() - dec);
   return isoDate(d);
@@ -601,6 +618,10 @@ function fmt2(n) { return n.toFixed(2).replace(".", ","); }
    nombre de jours affichés (borne du jour inclus, jusqu'à N-1 jours en arrière). */
 const PERIODES_JOURNAL = [["tout", "Tout"], ["7", "7 jours"], ["30", "30 jours"], ["90", "90 jours"]];
 let journalPeriode = "tout";
+/* v1.0.28 : semaines dépliées du journal (clé = lundi de la semaine en
+   date ISO) ; vide au démarrage, tous les groupes sont repliés, l'état
+   est conservé d'un rendu à l'autre. */
+const semainesOuvertes = new Set();
 
 function majFiltresJournal() {
   const barre = document.getElementById("journal-filtres");
@@ -662,27 +683,75 @@ function rendreConso() {
       : '<div class="vue-vide">Aucune consommation sur les ' + journalPeriode + ' derniers jours.</div>';
     return;
   }
-  liste.innerHTML = items.map((it) => {
-    const t = typeParId(it.type);
+  /* v1.0.28 : regroupement par semaine (lundi à dimanche, ou dimanche à
+     samedi selon le réglage), la semaine la plus récente en tête ;
+     chaque groupe replié montre son résumé, l'en-tête bascule l'affichage
+     des saisies individuelles. Les cartes restent rendues dans le DOM et
+     masquées repliées : le dépliage est instantané sans re-rendu et les
+     actions déléguées demeurent liées. */
+  const groupes = [];
+  for (const it of items) {
+    const lu = debutSemaineDe(it.date);
+    let g = groupes[groupes.length - 1];
+    if (!g || g.lundi !== lu) { g = { lundi: lu, items: [], unites: 0, cout: 0 }; groupes.push(g); }
+    g.items.push(it);
+    g.unites += unitesItem(it);
+    g.cout += coutPour(it);
+  }
+  liste.innerHTML = groupes.map((g) => {
+    const dfin = new Date(g.lundi + "T12:00");
+    dfin.setDate(dfin.getDate() + 6);
+    const ouvert = semainesOuvertes.has(g.lundi);
     return (
-      '<div class="carte conso" data-id="' + it.id + '">' +
-        '<div class="conso-tete">' +
-          "<b>" + dateFr(it.date) + "</b>" +
-          (it.saisie ? '<span class="conso-heure">saisie à ' + heureFr(it.saisie) + "</span>" : "") +
-          '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %" + (it.heure ? " · à " + heureFr(it.heure) : "") + (it.contexte ? " (" + libelleContexte(it.contexte) + ")" : "") + "</span>" +
-        "</div>" +
-        '<div class="conso-chiffres">' +
-          "<span>" + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "") + "</span>" +
-          "<span>" + fmt2(coutPour(it)) + " €</span>" +
-        "</div>" +
-        '<div class="conso-actions">' +
-          '<button class="btn-discret" data-action="modifier">Modifier</button>' +
-          '<button class="btn-discret" data-action="repeter">Répéter</button>' +
-          '<button class="btn-discret btn-danger" data-action="supprimer">Supprimer</button>' +
-        "</div>" +
+      '<div class="semaine' + (ouvert ? " open" : "") + '" data-lundi="' + g.lundi + '">' +
+        '<button type="button" class="semaine-tete" data-action="semaine">' +
+          "<b>Semaine du " + dateFr(g.lundi) + " au " + dateFr(isoDate(dfin)) + "</b>" +
+          '<span class="semaine-resume">' + g.items.length + (g.items.length > 1 ? " consommations" : " consommation") + " · " + fmt1(g.unites) + " unité" + (g.unites >= 2 ? "s" : "") + " · " + fmt2(g.cout) + " €</span>" +
+          '<span class="semaine-chevron">' + (ouvert ? "▾" : "▸") + "</span>" +
+        "</button>" +
+        g.items.map(carteConso).join("") +
       "</div>"
     );
   }).join("");
+}
+
+/* v1.0.28 : carte d'une consommation individuelle, rendue dans son groupe
+   hebdomadaire (contenu identique à la carte de la 1.0.27). */
+function carteConso(it) {
+  const t = typeParId(it.type);
+  return (
+    '<div class="carte conso" data-id="' + it.id + '">' +
+      '<div class="conso-tete">' +
+        "<b>" + dateFr(it.date) + "</b>" +
+        (it.saisie ? '<span class="conso-heure">saisie à ' + heureFr(it.saisie) + "</span>" : "") +
+        '<span class="conso-desc">' + echapper(t.nom) + " · " + it.cl + " cl" + (it.qte > 1 ? " × " + it.qte : "") + " · " + fmt1(it.degre) + " %" + (it.heure ? " · à " + heureFr(it.heure) : "") + (it.contexte ? " (" + libelleContexte(it.contexte) + ")" : "") + "</span>" +
+      "</div>" +
+      '<div class="conso-chiffres">' +
+        "<span>" + fmt1(unitesItem(it)) + " unité" + (unitesItem(it) >= 2 ? "s" : "") + "</span>" +
+        "<span>" + fmt2(coutPour(it)) + " €</span>" +
+      "</div>" +
+      '<div class="conso-actions">' +
+        '<button class="btn-discret" data-action="modifier">Modifier</button>' +
+        '<button class="btn-discret" data-action="repeter">Répéter</button>' +
+        '<button class="btn-discret btn-danger" data-action="supprimer">Supprimer</button>' +
+      "</div>" +
+    "</div>"
+  );
+}
+
+/* v1.0.28 : bascule d'un groupe hebdomadaire du journal : l'état ouvert
+   vit dans semainesOuvertes (conservé d'un rendu à l'autre), la classe
+   open du groupe masque ou démasque les cartes par CSS, le chevron
+   suit sans re-rendu complet. */
+function basculerSemaine(btn) {
+  const bloc = btn.closest(".semaine");
+  if (!bloc) return;
+  const lu = bloc.getAttribute("data-lundi");
+  const ouvrir = !bloc.classList.contains("open");
+  bloc.classList.toggle("open", ouvrir);
+  if (ouvrir) semainesOuvertes.add(lu); else semainesOuvertes.delete(lu);
+  const ch = bloc.querySelector(".semaine-chevron");
+  if (ch) ch.textContent = ouvrir ? "▾" : "▸";
 }
 
 /* ---------- Rendu : statistiques ---------- */
@@ -1748,6 +1817,9 @@ function brancherEvenements() {
   document.getElementById("liste-conso").addEventListener("click", (e) => {
     const btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
     if (!btn) return;
+    /* v1.0.28 : en-tête d'un groupe hebdomadaire : bascule avant la
+       recherche de la carte, l'en-tête n'est pas une .conso. */
+    if (btn.dataset.action === "semaine") { basculerSemaine(btn); return; }
     const carte = btn.closest(".conso");
     if (!carte) return;
     if (btn.dataset.action === "modifier") modifierConso(carte.getAttribute("data-id"));
