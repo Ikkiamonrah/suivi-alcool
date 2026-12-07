@@ -21,7 +21,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 - Menu Conseil : un conseil pour réduire sa consommation d'alcool ou découvrir un bienfait de la réduction, renouvelé chaque jour, avec un bouton pour en afficher un autre immédiatement
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos consommations et votre budget, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème, profil et prix moyens, seuils personnalisés, premier jour de la semaine, objectif, notifications, assistant IA, export et import JSON, export CSV et calendrier (.ics), synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, raccourcis d'application (Ajouter, Statistiques, Calendrier, IA)
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Ajouter, Statistiques, Calendrier, IA)
 
 ## Historique des mises à jour
 
@@ -37,9 +37,9 @@ Seules les deux dernières mises à jour sont conservées ici pour simplifier la
 
 ## Sauvegarde des données
 
-- Export et import JSON depuis les Réglages ; le fichier exporté (`sauvegarde-suivi-alcool.json`) peut être déposé sur Google Drive ou tout autre stockage via l'app Fichiers.
-- Export en CSV (tableur des consommations) et en calendrier (.ics, un événement par consommation) depuis les Réglages.
-- Synchronisation GitHub : envoi et récupération manuels, sauvegarde automatique toutes les 5 minutes, jeton stocké uniquement sur l'appareil.
+- Les données sont enregistrées dans le stockage local du navigateur, par appareil ; l'application fonctionne intégralement hors ligne.
+- Export et import JSON depuis les Réglages ; le fichier exporté (`sauvegarde-suivi-alcool.json`) peut être déposé sur Google Drive ou tout autre stockage via l'app Fichiers ; export en CSV (tableur des consommations) et en calendrier (.ics, un événement par consommation).
+- Synchronisation GitHub : envoi et récupération manuels, récupération automatique à l'ouverture, sauvegarde automatique toutes les 5 minutes, jeton stocké uniquement sur l'appareil.
 - Pensez à exporter régulièrement une sauvegarde JSON depuis les Réglages.
 
 ## Structure du dépôt
