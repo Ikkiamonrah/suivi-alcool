@@ -27,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.1 : uniformisation visuelle avec les autres applications : palette du référentiel, surfaces translucides, halo d'arrière-plan, boutons unifiés, compteurs en dégradé et navigation latérale sur grand écran
 - 1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémentera désormais le deuxième chiffre de la version
-- 1.0.29 : champ libre déclencheur facultatif au formulaire sous le contexte, affiché dans le bandeau du journal et le résumé du jour
 
 ## Installation
 
