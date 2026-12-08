@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.3";
-const NOTES = "Thème : sombre par défaut au premier lancement, comme dans les trois autres applications ; le réglage enregistré (clair, sombre ou système) reste respecté.";
+const CACHE = "suivi-alcool-1.1.4";
+const NOTES = "Journal : l'en-tête de chaque semaine s'affiche sur deux lignes nettes, le titre puis le résumé occupant toute la largeur de la tuile, sans coupure au milieu des montants.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
