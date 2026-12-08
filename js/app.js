@@ -55,6 +55,10 @@
 /* v1.1.3 : thème sombre par défaut au premier lancement, aligné sur les
    trois autres applications ; le réglage enregistré (clair, sombre ou
    système) reste respecté. */
+/* v1.1.4 : en-tête des groupes du journal sur deux lignes nettes
+   (feuille de style seule) : le titre garde le chevron à sa droite et
+   le résumé occupe toute la largeur de la tuile, sans coupure au
+   milieu des montants sur petit écran. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -136,7 +140,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.3";
+const APPV = "1.1.4";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
