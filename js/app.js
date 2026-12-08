@@ -52,6 +52,9 @@
    la racine, claire au thème clair) : les contrôles natifs du
    navigateur, barres de défilement et champs de date, suivent le thème
    affiché, comme dans les trois autres applications. */
+/* v1.1.3 : thème sombre par défaut au premier lancement, aligné sur les
+   trois autres applications ; le réglage enregistré (clair, sombre ou
+   système) reste respecté. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -133,7 +136,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.2";
+const APPV = "1.1.3";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -273,7 +276,7 @@ function coutPour(item) {
 
 /* ---------- Thème ---------- */
 
-let themeMode = localStorage.getItem(THEME_KEY) || "system";
+let themeMode = localStorage.getItem(THEME_KEY) || "dark";
 
 function appliquerTheme() {
   const clair = themeMode === "light" || (themeMode === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
