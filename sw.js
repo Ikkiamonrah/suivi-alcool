@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.2";
-const NOTES = "Thème : déclaration color-scheme, sombre par défaut et claire au thème clair, les contrôles natifs du navigateur suivent le thème affiché, comme dans les trois autres applications.";
+const CACHE = "suivi-alcool-1.1.3";
+const NOTES = "Thème : sombre par défaut au premier lancement, comme dans les trois autres applications ; le réglage enregistré (clair, sombre ou système) reste respecté.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
