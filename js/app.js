@@ -48,6 +48,10 @@
    densité, focus visible), flou des modales, toast repositionné et
    navigation latérale sur grand écran (feuille de style seule,
    aucune logique modifiée). */
+/* v1.1.2 : déclaration color-scheme dans la feuille de style (sombre à
+   la racine, claire au thème clair) : les contrôles natifs du
+   navigateur, barres de défilement et champs de date, suivent le thème
+   affiché, comme dans les trois autres applications. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -129,7 +133,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.1";
+const APPV = "1.1.2";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
