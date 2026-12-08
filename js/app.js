@@ -41,6 +41,13 @@
    statistiques (donnée libre, non catégorisée). */
 /* v1.1.0 : passage à la série 1.1 : chaque nouvelle mise à jour incrémente
    désormais le deuxième chiffre de la version. */
+/* v1.1.1 : uniformisation visuelle avec les trois autres applications :
+   palette du référentiel (textes, surfaces translucides, en-tête et
+   bandeau), halo d'arrière-plan, bouton principal et bouton danger
+   unifiés, compteurs en dégradé, champs de saisie au standard (rayon,
+   densité, focus visible), flou des modales, toast repositionné et
+   navigation latérale sur grand écran (feuille de style seule,
+   aucune logique modifiée). */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -122,7 +129,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.0";
+const APPV = "1.1.1";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
