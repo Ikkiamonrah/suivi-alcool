@@ -4,9 +4,12 @@
    palette et surfaces translucides du référentiel, halo d'arrière-plan,
    bouton principal et danger unifiés, compteurs en dégradé, champs de
    saisie standard, flou des modales, focus visible et navigation
-   latérale sur grand écran. */
+   latérale sur grand écran.
+   v1.1.2 : déclaration color-scheme (sombre à la racine, claire au thème
+   clair), les contrôles natifs du navigateur suivent le thème affiché. */
 
 :root {
+  color-scheme: dark;
   --bg: #0b0d14;
   --fg: #eceef4;
   --muted: #8b93a7;
@@ -33,6 +36,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #f2f3f8;
   --fg: #1b1e27;
   --muted: #5b6373;

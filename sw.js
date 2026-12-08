@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.1";
-const NOTES = "Interface : palette, surfaces translucides, halo d'arrière-plan, boutons, compteurs en dégradé et navigation latérale sur grand écran alignés sur la charte commune des quatre applications.";
+const CACHE = "suivi-alcool-1.1.2";
+const NOTES = "Thème : déclaration color-scheme, sombre par défaut et claire au thème clair, les contrôles natifs du navigateur suivent le thème affiché, comme dans les trois autres applications.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
