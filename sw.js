@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.4";
-const NOTES = "Journal : l'en-tête de chaque semaine s'affiche sur deux lignes nettes, le titre puis le résumé occupant toute la largeur de la tuile, sans coupure au milieu des montants.";
+const CACHE = "suivi-alcool-1.1.5";
+const NOTES = "Icônes : le verre à pied blanc passe sur le fond radial sombre plein cadre au gabarit de la famille, carré arrondi standard Collection Vinyles ; le workflow de génération accepte le déclenchement manuel.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
