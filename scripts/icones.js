@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Suivi consommation alcool — génération des icônes PNG de l'application.
    Rasterise le dessin d'icon.svg (fond radial sombre au gabarit de la
-   famille, verre à pied blanc et vague de liquide) en icon-192.png et
+   famille, verre à pied au vin coloré du dégradé d'accent, vague de
+   liquide blanche) en icon-192.png et
    icon-512.png, sans
    aucune dépendance : Node seul (module zlib). Exécuté par GitHub Actions
    (.github/workflows/icones.yml) pour que le dépôt contienne les icônes
@@ -136,6 +137,9 @@ function dansRect(x, y) {
 const FOND1 = [35, 41, 65];  /* #232941 */
 const FOND2 = [11, 13, 20];  /* #0b0d14 */
 
+const ACCENT1 = [167, 139, 250];  /* #a78bfa : dégradé d'accent de la famille */
+const ACCENT2 = [109, 90, 224];   /* #6d5ae0 */
+
 function couleurCase(x, y) {
   /* Dégradé radial du gabarit de la famille : centre 35 %, 28 %, rayon 110 %. */
   const t = Math.min(1, Math.max(0, Math.hypot(x - 22.4, y - 17.92) / 70.4));
@@ -146,11 +150,52 @@ function couleurCase(x, y) {
   ];
 }
 
-function rendre(taille, traits) {
+function boite(s) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of s) {
+    if (x < x0) x0 = x;
+    if (y < y0) y0 = y;
+    if (x > x1) x1 = x;
+    if (y > y1) y1 = y;
+  }
+  return [x0, y0, x1, y1];
+}
+
+function couleurAccent(x, y, bbox) {
+  /* Dégradé linéaire d'accent du gabarit (diagonale de la boîte, cf. #lbl d'icon.svg). */
+  const t = Math.min(1, Math.max(0, ((x - bbox[0]) / (bbox[2] - bbox[0]) + (y - bbox[1]) / (bbox[3] - bbox[1])) / 2));
+  return [
+    Math.round(ACCENT1[0] + (ACCENT2[0] - ACCENT1[0]) * t),
+    Math.round(ACCENT1[1] + (ACCENT2[1] - ACCENT1[1]) * t),
+    Math.round(ACCENT1[2] + (ACCENT2[2] - ACCENT1[2]) * t),
+  ];
+}
+
+function remplirPolygone(s, masque, N) {
+  /* Remplissage pair-impair par lignes de balayage (échantillons aux centres). */
+  for (let gy = 0; gy < N; gy++) {
+    const y = gy + 0.5;
+    const xs = [];
+    for (let i = 0, j = s.length - 1; i < s.length; j = i++) {
+      const yi = s[i][1], yj = s[j][1];
+      if ((yi > y) !== (yj > y)) xs.push(s[i][0] + ((y - yi) * (s[j][0] - s[i][0])) / (yj - yi));
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const x0 = Math.max(0, Math.ceil(xs[k] - 0.5));
+      const x1 = Math.min(N - 1, Math.floor(xs[k + 1] - 0.5));
+      for (let gx = x0; gx <= x1; gx++) masque[gy * N + gx] = 1;
+    }
+  }
+}
+
+function rendre(taille, traits, pol, bbox) {
   const SS = 4;
   const N = taille * SS;
   const f = N / 64;
   const masque = new Uint8Array(N * N);
+  const masqueVin = new Uint8Array(N * N);
+  remplirPolygone(pol.map(([x, y]) => [x * f, y * f]), masqueVin, N);
 
   /* Tampon du pinceau blanc : cercles pleins le long de chaque tracé. */
   for (const t of traits) {
@@ -179,7 +224,7 @@ function rendre(taille, traits) {
     }
   }
 
-  /* Composition : trait blanc, sinon fond radial du gabarit, sinon transparent. */
+  /* Composition : trait blanc, vin au dégradé d'accent, sinon fond radial, sinon transparent. */
   const rgba = Buffer.alloc(taille * taille * 4);
   for (let py = 0; py < taille; py++) {
     for (let px = 0; px < taille; px++) {
@@ -190,6 +235,10 @@ function rendre(taille, traits) {
           const dx64 = (gx + 0.5) / f, dy64 = (gy + 0.5) / f;
           let r = 0, g = 0, b = 0, a = 0;
           if (masque[gy * N + gx]) { r = 255; g = 255; b = 255; a = 255; }
+          else if (masqueVin[gy * N + gx]) {
+            const c = couleurAccent(dx64, dy64, bbox);
+            r = c[0]; g = c[1]; b = c[2]; a = 255;
+          }
           else if (dansRect(dx64, dy64) <= 0) {
             const c = couleurCase(dx64, dy64);
             r = c[0]; g = c[1]; b = c[2]; a = 255;
@@ -210,7 +259,9 @@ function rendre(taille, traits) {
 /* ---------- Programme ---------- */
 
 const traits = tracer();
+const bolPol = traits[0].pts; /* boucle fermée du contour : remplie du dégradé d'accent */
+const bolBbox = boite(bolPol);
 const racine = path.join(__dirname, "..");
-fs.writeFileSync(path.join(racine, "icon-192.png"), rendre(192, traits));
-fs.writeFileSync(path.join(racine, "icon-512.png"), rendre(512, traits));
+fs.writeFileSync(path.join(racine, "icon-192.png"), rendre(192, traits, bolPol, bolBbox));
+fs.writeFileSync(path.join(racine, "icon-512.png"), rendre(512, traits, bolPol, bolBbox));
 console.log("icon-192.png et icon-512.png générés.");

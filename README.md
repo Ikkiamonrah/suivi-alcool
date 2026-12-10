@@ -27,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.7 : icônes : le bol du verre à pied prend le dégradé d'accent violet de la trame couleur de la famille, le reste du symbole reste blanc
 - 1.1.6 : statistiques : la vue s'ouvre par défaut sur le mois, la bascule vers la semaine et l'année est conservée
-- 1.1.5 : icônes au gabarit de la famille : fond radial sombre plein cadre (standard Collection Vinyles), verre à pied blanc conservé, workflow de génération complété du déclenchement manuel
 
 ## Installation
 

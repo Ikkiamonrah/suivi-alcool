@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.6";
-const NOTES = "Statistiques : la vue s'ouvre par défaut sur le mois ; la bascule vers la semaine et l'année est conservée, le seuil et l'objectif hebdomadaires restant affichés en vue semaine.";
+const CACHE = "suivi-alcool-1.1.7";
+const NOTES = "Icônes : la trame couleur de la famille s'applique au symbole, le bol du verre à pied prend le dégradé d'accent violet du gabarit, contour, vague, tige et base blancs conservés ; les icônes PNG sont régénérées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
