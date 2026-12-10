@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.5";
-const NOTES = "Icônes : le verre à pied blanc passe sur le fond radial sombre plein cadre au gabarit de la famille, carré arrondi standard Collection Vinyles ; le workflow de génération accepte le déclenchement manuel.";
+const CACHE = "suivi-alcool-1.1.6";
+const NOTES = "Statistiques : la vue s'ouvre par défaut sur le mois ; la bascule vers la semaine et l'année est conservée, le seuil et l'objectif hebdomadaires restant affichés en vue semaine.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
