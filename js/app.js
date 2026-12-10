@@ -62,6 +62,9 @@
 /* v1.1.5 : icônes au gabarit de la famille : fond radial sombre plein
    cadre (standard Collection Vinyles), verre à pied blanc conservé,
    workflow de génération complété du déclenchement manuel. */
+/* v1.1.6 : statistiques : la vue s'ouvre par défaut sur le mois ; les
+   boutons de période conservent la bascule vers la semaine et l'année,
+   le seuil et l'objectif hebdomadaires restant affichés en vue semaine. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -143,7 +146,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.5";
+const APPV = "1.1.6";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -240,7 +243,7 @@ var state = { items: [], prix: {}, profil: "homme", objectif: null, seuils: null
 let vueActive = "conso";
 var editionId = null;
 var moisCal = null;
-let periodeStats = "semaine";
+let periodeStats = "mois";
 let metriqueStats = "unites";
 
 function prixDefaut() {
