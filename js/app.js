@@ -59,6 +59,9 @@
    (feuille de style seule) : le titre garde le chevron à sa droite et
    le résumé occupe toute la largeur de la tuile, sans coupure au
    milieu des montants sur petit écran. */
+/* v1.1.5 : icônes au gabarit de la famille : fond radial sombre plein
+   cadre (standard Collection Vinyles), verre à pied blanc conservé,
+   workflow de génération complété du déclenchement manuel. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -140,7 +143,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.4";
+const APPV = "1.1.5";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
