@@ -65,6 +65,10 @@
 /* v1.1.6 : statistiques : la vue s'ouvre par défaut sur le mois ; les
    boutons de période conservent la bascule vers la semaine et l'année,
    le seuil et l'objectif hebdomadaires restant affichés en vue semaine. */
+/* v1.1.7 : icônes : la trame couleur de la famille s'applique au symbole :
+   le bol du verre à pied prend le dégradé d'accent violet (#a78bfa →
+   #6d5ae0, standard Collection Vinyles), contour, vague, tige et base
+   blancs conservés ; les icônes PNG sont régénérées par le workflow. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -146,7 +150,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.6";
+const APPV = "1.1.7";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
