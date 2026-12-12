@@ -69,6 +69,11 @@
    le bol du verre à pied prend le dégradé d'accent violet (#a78bfa →
    #6d5ae0, standard Collection Vinyles), contour, vague, tige et base
    blancs conservés ; les icônes PNG sont régénérées par le workflow. */
+/* v1.1.8 : le champagne rejoint les types d'alcool (degré usuel 12 %,
+   contenances de la flûte à la bouteille, prix moyen réglable comme
+   les autres) ; moments de la journée : les consommations entre
+   11 h 30 et 15 h sont comptées au moment Midi, entre le matin et
+   l'après-midi. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -150,7 +155,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.7";
+const APPV = "1.1.8";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -164,6 +169,7 @@ const FICHIER_DEFAUT = "suivi-alcool.json";
 const TYPES = [
   { id: "biere", nom: "Bière", degre: 5, contenances: [25, 33, 50, 75], prix: 12 },
   { id: "vin", nom: "Vin", degre: 12, contenances: [10, 12, 15, 75], prix: 30 },
+  { id: "champagne", nom: "Champagne", degre: 12, contenances: [10, 12, 15, 75], prix: 45 },
   { id: "spiritueux", nom: "Spiritueux", degre: 40, contenances: [2, 4, 7, 70], prix: 125 },
   { id: "cidre", nom: "Cidre", degre: 5, contenances: [25, 33, 50], prix: 10 },
   { id: "cocktail", nom: "Cocktail", degre: 20, contenances: [10, 15, 20], prix: 60 },
@@ -171,7 +177,7 @@ const TYPES = [
 ];
 
 /* Palette de la répartition par type (v1.0.9) : une couleur par type, dans l'ordre de TYPES. */
-const COULEURS_REPART = ["#8b5cf6", "#22c55e", "#eab308", "#f97316", "#38bdf8", "#f472b6"];
+const COULEURS_REPART = ["#8b5cf6", "#22c55e", "#d4af37", "#eab308", "#f97316", "#38bdf8", "#f472b6"];
 
 function typeParId(id) {
   for (const t of TYPES) if (t.id === id) return t;
@@ -183,6 +189,7 @@ function typeParId(id) {
 const PRESETS = {
   biere: { 25: "Demi", 50: "Pinte" },
   vin: { 12: "Verre", 75: "Bouteille" },
+  champagne: { 12: "Flûte", 75: "Bouteille" },
   spiritueux: { 4: "Shot", 70: "Bouteille" },
   cidre: { 25: "Demi", 50: "Pinte" },
   cocktail: { 15: "Verre" },
@@ -366,12 +373,16 @@ function pad2(n) { return n < 10 ? "0" + n : String(n); }
 function heureSaisie() { const d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
 function heureFr(hm) { const p = String(hm || "").split(":"); return p.length === 2 ? p[0] + " h " + p[1] : String(hm || ""); }
 
-/* Moment de la journée (v1.0.20) : matin avant 12 h, après-midi de 12 h
-   à 18 h, soirée à partir de 18 h ; null si l'heure est absente. */
+/* Moment de la journée (v1.0.20, moment Midi ajouté en v1.1.8) : matin
+   avant 11 h 30, midi de 11 h 30 à 15 h (consommations du déjeuner),
+   après-midi jusqu'à 18 h, soirée à partir de 18 h ; null si l'heure
+   est absente. */
 function momentJour(hm) {
-  const h = Number(String(hm || "").split(":")[0]);
+  const p = String(hm || "").split(":");
+  const h = Number(p[0]);
   if (!(h >= 0 && h <= 23)) return null;
-  return h < 12 ? "Matin" : h < 18 ? "Après-midi" : "Soirée";
+  const t = h * 60 + Number(p[1] || 0);
+  return t < 690 ? "Matin" : t <= 900 ? "Midi" : t < 1080 ? "Après-midi" : "Soirée";
 }
 function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
 function dateFr(iso) { const p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso || ""); }
@@ -1121,13 +1132,13 @@ function rendreStats() {
   const blocMoments = document.getElementById("bloc-moments");
   if (totMoment > 0) {
     let lignes = "";
-    for (const m of ["Matin", "Après-midi", "Soirée"]) {
+    for (const m of ["Matin", "Midi", "Après-midi", "Soirée"]) {
       const v = parMoment[m] || 0;
       if (v <= 0) continue;
       lignes += "<span>" + m + " : " + fmt1(v) + " unité" + (v >= 2 ? "s" : "") + " (" + Math.round((v / totMoment) * 100) + " %)</span>";
     }
     let maxM = null, maxV = 0;
-    for (const m of ["Matin", "Après-midi", "Soirée"]) if ((parMoment[m] || 0) > maxV) { maxV = parMoment[m] || 0; maxM = m; }
+    for (const m of ["Matin", "Midi", "Après-midi", "Soirée"]) if ((parMoment[m] || 0) > maxV) { maxV = parMoment[m] || 0; maxM = m; }
     blocMoments.className = "comparatif niv-neutre";
     blocMoments.innerHTML = "<b>Moments de la journée</b>" + lignes + "<span>Moment le plus chargé : " + maxM + ".</span>";
   } else {
