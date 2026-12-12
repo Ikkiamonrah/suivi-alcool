@@ -7,12 +7,12 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 ## Fonctionnalités
 
 - Ajout des consommations (date, type, contenance, degré, nombre de verres), heure de consommation, contexte et déclencheur libres facultatifs (cadre professionnel, en famille, entre amis, fête, stress ; ce qui a mené à la consommation, en toutes lettres) affichés dans le bandeau du journal, heure de saisie mémorisée, correction et suppression avec annulation immédiate depuis le toast ; journal rangé dans l'ordre chronologique, une consommation non horodatée suivant l'heure de sa déclaration ; journal regroupé par semaine : chaque groupe replié affiche un en-tête sur deux lignes nettes, le titre puis le résumé (nombre de consommations, unités, coût) occupant toute la largeur de la tuile, et se déplie d'un geste pour lire les saisies individuelles ; fenêtre de confirmation interne pour l'import et la réinitialisation (aucune boîte de dialogue native)
-- Types d'alcool : bière, vin, spiritueux, cidre, cocktail, autre ; degré usuel pré-rempli par type ; contenances proposées par type, saisie libre possible
-- Présélections de contenances nommées par type (demi, pinte, verre de vin, shot, bouteille) : puces dans le formulaire d'ajout et libellés du sélecteur
+- Types d'alcool : bière, vin, champagne, spiritueux, cidre, cocktail, autre ; degré usuel pré-rempli par type ; contenances proposées par type, saisie libre possible
+- Présélections de contenances nommées par type (demi, pinte, verre de vin, flûte de champagne, shot, bouteille) : puces dans le formulaire d'ajout et libellés du sélecteur
 - Bouton Répéter sur chaque consommation du journal : la même consommation est ajoutée à la date du jour en un seul geste
 - Prix réellement payé, facultatif : il remplace le prix moyen du litre dans le calcul du coût
 - Unité d'alcool (10 g d'alcool pur) calculée automatiquement : unités = cl x degré/100 x 0,789
-- Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, répartition par type d'alcool et par contexte en anneaux, répartition par moment de la journée et par contexte, totaux de la période, tendance par rapport à la moyenne des quatre dernières semaines, jour de la semaine le plus fréquent
+- Suivi hebdomadaire, mensuel et annuel : graphique cumulé des unités ou des euros, répartition par type d'alcool et par contexte en anneaux, répartition par moment de la journée (matin, midi de 11 h 30 à 15 h, après-midi, soirée) et par contexte, totaux de la période, tendance par rapport à la moyenne des quatre dernières semaines, jour de la semaine le plus fréquent
 - Calendrier mensuel : quantités jour par jour, couleurs selon le seuil de repère quotidien du profil, totaux du mois, navigation entre les mois ; un clic sur un jour ouvre le résumé détaillé de la journée (consommations, heures, contextes, coût) ; vue annuelle des douze mois d'un coup d'œil
 - Seuils de repère OMS par profil (21 unités par semaine pour un homme, 14 pour une femme) ou seuils personnalisés ; alerte dans le journal dès que la semaine atteint 80 % du seuil ; premier jour de la semaine paramétrable (lundi ou dimanche)
 - Suivi et motivation : série de jours sans alcool avec record personnel, jours sans sur les 7 derniers jours, objectif hebdomadaire personnalisé avec progression dans les statistiques
@@ -27,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.8 : le champagne rejoint les types d'alcool ; les consommations entre 11 h 30 et 15 h sont comptées au moment Midi dans les statistiques
 - 1.1.7 : icônes : le bol du verre à pied prend le dégradé d'accent violet de la trame couleur de la famille, le reste du symbole reste blanc
-- 1.1.6 : statistiques : la vue s'ouvre par défaut sur le mois, la bascule vers la semaine et l'année est conservée
 
 ## Installation
 

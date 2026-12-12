@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.7";
-const NOTES = "Icônes : la trame couleur de la famille s'applique au symbole, le bol du verre à pied prend le dégradé d'accent violet du gabarit, contour, vague, tige et base blancs conservés ; les icônes PNG sont régénérées.";
+const CACHE = "suivi-alcool-1.1.8";
+const NOTES = "Types : le champagne rejoint la liste des boissons, degré usuel, contenances et prix moyen réglables comme les autres ; Moments : les consommations entre 11 h 30 et 15 h sont comptées au moment Midi, entre le matin et l'après-midi.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
