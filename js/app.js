@@ -79,6 +79,9 @@
    dans ses totaux quotidiens, hebdomadaires et par groupe, afin que les
    résumés soient vérifiables ligne par ligne. Les autres vues conservent
    leur calcul exact. */
+/* v1.1.10 : le résumé hebdomadaire du Journal affiche le nombre total
+   de verres consommés sur la période, calculé à partir des quantités
+   saisies, et non le nombre de lignes de consommation. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -160,7 +163,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.9";
+const APPV = "1.1.10";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -755,8 +758,9 @@ function rendreConso() {
   for (const it of items) {
     const lu = debutSemaineDe(it.date);
     let g = groupes[groupes.length - 1];
-    if (!g || g.lundi !== lu) { g = { lundi: lu, items: [], unites: 0, cout: 0 }; groupes.push(g); }
+    if (!g || g.lundi !== lu) { g = { lundi: lu, items: [], verres: 0, unites: 0, cout: 0 }; groupes.push(g); }
     g.items.push(it);
+    g.verres += Number(it.qte || 1);
     g.unites += unitesJournal(it);
     g.cout += coutPour(it);
   }
@@ -768,7 +772,7 @@ function rendreConso() {
       '<div class="semaine' + (ouvert ? " open" : "") + '" data-lundi="' + g.lundi + '">' +
         '<button type="button" class="semaine-tete" data-action="semaine">' +
           "<b>Semaine du " + dateFr(g.lundi) + " au " + dateFr(isoDate(dfin)) + "</b>" +
-          '<span class="semaine-resume">' + g.items.length + (g.items.length > 1 ? " consommations" : " consommation") + " · " + fmt1(g.unites) + " unité" + (g.unites >= 2 ? "s" : "") + " · " + fmt2(g.cout) + " €</span>" +
+          '<span class="semaine-resume">' + g.verres + (g.verres > 1 ? " verres" : " verre") + " · " + fmt1(g.unites) + " unité" + (g.unites >= 2 ? "s" : "") + " · " + fmt2(g.cout) + " €</span>" +
           '<span class="semaine-chevron">' + (ouvert ? "▾" : "▸") + "</span>" +
         "</button>" +
         g.items.map(carteConso).join("") +
