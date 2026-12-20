@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.8";
-const NOTES = "Types : le champagne rejoint la liste des boissons, degré usuel, contenances et prix moyen réglables comme les autres ; Moments : les consommations entre 11 h 30 et 15 h sont comptées au moment Midi, entre le matin et l'après-midi.";
+const CACHE = "suivi-alcool-1.1.9";
+const NOTES = "Journal : espacements verticaux harmonisés entre les tuiles ; les totaux quotidiens, hebdomadaires et par semaine additionnent les unités affichées sur les cartes, à une décimale.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
