@@ -74,6 +74,11 @@
    les autres) ; moments de la journée : les consommations entre
    11 h 30 et 15 h sont comptées au moment Midi, entre le matin et
    l'après-midi. */
+/* v1.1.9 : le Journal harmonise les espacements verticaux entre les
+   tuiles et additionne les unités affichées sur les cartes (une décimale)
+   dans ses totaux quotidiens, hebdomadaires et par groupe, afin que les
+   résumés soient vérifiables ligne par ligne. Les autres vues conservent
+   leur calcul exact. */
 /* v1.0.28 : journal regroupé par semaine : les consommations de chaque
    semaine (lundi à dimanche, la plus récente en tête) sont regroupées
    sous un en-tête résumé (dates, nombre de consommations, unités et
@@ -155,7 +160,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.8";
+const APPV = "1.1.9";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -391,23 +396,28 @@ function dateFr(iso) { const p = String(iso || "").split("-"); return p.length =
 
 function unitesItem(item) { return unitesPour(item.cl, item.degre, item.qte); }
 
-function totalItems(filtre) {
+/* v1.1.9 : valeur exactement telle qu'elle est affichée sur une carte du
+   Journal. Les totaux du Journal l'additionnent pour éviter qu'un résumé
+   ne semble faux lorsqu'on additionne les lignes affichées. */
+function unitesJournal(item) { return Math.round(unitesItem(item) * 10) / 10; }
+
+function totalItems(filtre, pourJournal) {
   let u = 0, c = 0;
   for (const it of state.items) {
     if (!filtre(it)) continue;
-    u += unitesItem(it);
+    u += pourJournal ? unitesJournal(it) : unitesItem(it);
     c += coutPour(it);
   }
   return { unites: u, cout: c };
 }
 
-function consoDuJour() { const auj = isoDate(new Date()); return totalItems((it) => it.date === auj); }
+function consoDuJour(pourJournal) { const auj = isoDate(new Date()); return totalItems((it) => it.date === auj, pourJournal); }
 /* Semaine civile en cours (v1.0.6) : du premier jour de la semaine
    paramétrable à aujourd'hui. */
-function consoSemaine() {
+function consoSemaine(pourJournal) {
   const debut = debutSemaineIso();
   const auj = isoDate(new Date());
-  return totalItems((it) => it.date >= debut && it.date <= auj);
+  return totalItems((it) => it.date >= debut && it.date <= auj, pourJournal);
 }
 
 /* ---------- Jours sans alcool (v1.0.4) ---------- */
@@ -684,8 +694,9 @@ function majFiltresJournal() {
 
 function rendreConso() {
   majFiltresJournal();
-  const jour = consoDuJour();
-  const sem = consoSemaine();
+  const jour = consoDuJour(true);
+  const sem = consoSemaine(true);
+  const semExacte = consoSemaine();
   document.getElementById("mini-jour").textContent = fmt1(jour.unites) + " unité" + (jour.unites >= 2 ? "s" : "");
   document.getElementById("mini-semaine").textContent = fmt1(sem.unites) + " unité" + (sem.unites >= 2 ? "s" : "");
   document.getElementById("mini-cout").textContent = fmt2(sem.cout) + " €";
@@ -696,11 +707,11 @@ function rendreConso() {
   /* Alerte de seuil (v1.0.6) : bandeau à partir de 80 % du seuil hebdomadaire. */
   const seuils = seuilActif();
   const alerte = document.getElementById("alerte-seuil");
-  if (sem.unites >= seuils.semaine * 0.8) {
-    alerte.className = "alerte " + (sem.unites >= seuils.semaine ? "niv-rouge" : "niv-orange");
-    alerte.innerHTML = sem.unites >= seuils.semaine
-      ? "<b>Seuil de repère dépassé</b><span>" + fmt1(sem.unites) + " unités cette semaine, seuil à " + fmtAxe(seuils.semaine) + ".</span>"
-      : "<b>Attention : seuil proche</b><span>" + fmt1(sem.unites) + " unités cette semaine, seuil à " + fmtAxe(seuils.semaine) + ".</span>";
+  if (semExacte.unites >= seuils.semaine * 0.8) {
+    alerte.className = "alerte " + (semExacte.unites >= seuils.semaine ? "niv-rouge" : "niv-orange");
+    alerte.innerHTML = semExacte.unites >= seuils.semaine
+      ? "<b>Seuil de repère dépassé</b><span>" + fmt1(semExacte.unites) + " unités cette semaine, seuil à " + fmtAxe(seuils.semaine) + ".</span>"
+      : "<b>Attention : seuil proche</b><span>" + fmt1(semExacte.unites) + " unités cette semaine, seuil à " + fmtAxe(seuils.semaine) + ".</span>";
   } else {
     alerte.className = "alerte cachee";
     alerte.innerHTML = "";
@@ -746,7 +757,7 @@ function rendreConso() {
     let g = groupes[groupes.length - 1];
     if (!g || g.lundi !== lu) { g = { lundi: lu, items: [], unites: 0, cout: 0 }; groupes.push(g); }
     g.items.push(it);
-    g.unites += unitesItem(it);
+    g.unites += unitesJournal(it);
     g.cout += coutPour(it);
   }
   liste.innerHTML = groupes.map((g) => {
