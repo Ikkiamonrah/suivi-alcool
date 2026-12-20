@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.9";
-const NOTES = "Journal : espacements verticaux harmonisés entre les tuiles ; les totaux quotidiens, hebdomadaires et par semaine additionnent les unités affichées sur les cartes, à une décimale.";
+const CACHE = "suivi-alcool-1.1.10";
+const NOTES = "Journal : le résumé hebdomadaire affiche le nombre total de verres consommés sur la période, calculé à partir des quantités saisies.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

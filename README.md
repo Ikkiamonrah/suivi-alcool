@@ -6,7 +6,7 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 ## Fonctionnalités
 
-- Ajout des consommations (date, type, contenance, degré, nombre de verres), heure de consommation, contexte et déclencheur libres facultatifs (cadre professionnel, en famille, entre amis, fête, stress ; ce qui a mené à la consommation, en toutes lettres) affichés dans le bandeau du journal, heure de saisie mémorisée, correction et suppression avec annulation immédiate depuis le toast ; journal rangé dans l'ordre chronologique, une consommation non horodatée suivant l'heure de sa déclaration ; journal regroupé par semaine : chaque groupe replié affiche un en-tête sur deux lignes nettes, le titre puis le résumé (nombre de consommations, unités, coût) occupant toute la largeur de la tuile, et se déplie d'un geste pour lire les saisies individuelles ; espacements verticaux harmonisés entre les tuiles et totaux du Journal alignés sur les unités affichées sur les cartes ; fenêtre de confirmation interne pour l'import et la réinitialisation (aucune boîte de dialogue native)
+- Ajout des consommations (date, type, contenance, degré, nombre de verres), heure de consommation, contexte et déclencheur libres facultatifs (cadre professionnel, en famille, entre amis, fête, stress ; ce qui a mené à la consommation, en toutes lettres) affichés dans le bandeau du journal, heure de saisie mémorisée, correction et suppression avec annulation immédiate depuis le toast ; journal rangé dans l'ordre chronologique, une consommation non horodatée suivant l'heure de sa déclaration ; journal regroupé par semaine : chaque groupe replié affiche un en-tête sur deux lignes nettes, le titre puis le résumé (nombre de verres, unités, coût) occupant toute la largeur de la tuile, et se déplie d'un geste pour lire les saisies individuelles ; espacements verticaux harmonisés entre les tuiles et totaux du Journal alignés sur les unités affichées sur les cartes ; fenêtre de confirmation interne pour l'import et la réinitialisation (aucune boîte de dialogue native)
 - Types d'alcool : bière, vin, champagne, spiritueux, cidre, cocktail, autre ; degré usuel pré-rempli par type ; contenances proposées par type, saisie libre possible
 - Présélections de contenances nommées par type (demi, pinte, verre de vin, flûte de champagne, shot, bouteille) : puces dans le formulaire d'ajout et libellés du sélecteur
 - Bouton Répéter sur chaque consommation du journal : la même consommation est ajoutée à la date du jour en un seul geste
@@ -27,8 +27,8 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.10 : Journal : le résumé hebdomadaire affiche le nombre total de verres consommés sur la période
 - 1.1.9 : Journal : espacements verticaux harmonisés entre les tuiles et totaux alignés sur les unités affichées sur les cartes
-- 1.1.8 : le champagne rejoint les types d'alcool ; les consommations entre 11 h 30 et 15 h sont comptées au moment Midi dans les statistiques
 
 ## Installation
 
