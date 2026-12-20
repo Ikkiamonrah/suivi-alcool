@@ -399,7 +399,7 @@ function unitesItem(item) { return unitesPour(item.cl, item.degre, item.qte); }
 /* v1.1.9 : valeur exactement telle qu'elle est affichée sur une carte du
    Journal. Les totaux du Journal l'additionnent pour éviter qu'un résumé
    ne semble faux lorsqu'on additionne les lignes affichées. */
-function unitesJournal(item) { return Math.round(unitesItem(item) * 10) / 10; }
+function unitesJournal(item) { return Number(unitesItem(item).toFixed(1)); }
 
 function totalItems(filtre, pourJournal) {
   let u = 0, c = 0;
