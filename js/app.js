@@ -166,7 +166,8 @@ const APP = "Suivi consommation alcool";
 /* v1.1.13 : bouton d'ajout principal du Journal aligné sur Notion. */
 /* v1.1.14 : bloc KPI responsive aligné sur Notion dans le Journal. */
 /* v1.1.15 : pleine largeur de toutes les vues alignée sur Notion. */
-const APPV = "1.1.15";
+/* v1.1.16 : tuiles alignées sur les couleurs finales de Notion. */
+const APPV = "1.1.16";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
