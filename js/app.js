@@ -163,7 +163,7 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.10";
+const APPV = "1.1.11";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -313,6 +313,12 @@ function appliquerTheme() {
   const mt = document.querySelector('meta[name="theme-color"]');
   if (mt) mt.setAttribute("content", clair ? "#f2f3f8" : "#0b0d14");
   for (const b of document.querySelectorAll("#choix-theme button")) b.classList.toggle("act", b.dataset.themePref === themeMode);
+  const rapid = document.getElementById("btn-theme-rapid");
+  if (rapid) {
+    const label = clair ? "Activer le thème sombre" : "Activer le thème clair";
+    rapid.title = label;
+    rapid.setAttribute("aria-label", label);
+  }
 }
 
 /* ---------- Toast ---------- */
@@ -682,6 +688,7 @@ function fmt2(n) { return n.toFixed(2).replace(".", ","); }
    nombre de jours affichés (borne du jour inclus, jusqu'à N-1 jours en arrière). */
 const PERIODES_JOURNAL = [["tout", "Tout"], ["7", "7 jours"], ["30", "30 jours"], ["90", "90 jours"]];
 let journalPeriode = "tout";
+let rechercheGlobale = "";
 /* v1.0.28 : semaines dépliées du journal (clé = lundi de la semaine en
    date ISO) ; vide au démarrage, tous les groupes sont repliés, l'état
    est conservé d'un rendu à l'autre. */
@@ -724,11 +731,18 @@ function rendreConso() {
   const liste = document.getElementById("liste-conso");
   /* v1.0.14 : filtrage de la liste selon la période choisie, aujourd'hui compris. */
   let visibles = state.items;
+  if (rechercheGlobale) {
+    const q = rechercheGlobale.toLowerCase();
+    visibles = visibles.filter((it) => [
+      it.date, it.heure || "", typeParId(it.type).nom, it.contexte ? libelleContexte(it.contexte) : "",
+      it.declencheur || "", String(it.cl), String(it.degre), String(it.qte || 1)
+    ].join(" ").toLowerCase().includes(q));
+  }
   if (journalPeriode !== "tout") {
     const borne = new Date();
     borne.setDate(borne.getDate() - (Number(journalPeriode) - 1));
     const limite = isoDate(borne);
-    visibles = state.items.filter((it) => it.date >= limite);
+    visibles = visibles.filter((it) => it.date >= limite);
   }
   /* v1.0.23 : rangement chronologique automatique. Journées du plus
      récent au plus ancien ; au sein d'une journée, horaire de
@@ -743,9 +757,11 @@ function rendreConso() {
     return a.id < b.id ? 1 : -1;
   });
   if (!items.length) {
-    liste.innerHTML = journalPeriode === "tout"
-      ? '<div class="vue-vide">Aucune consommation enregistrée.<br />Ajoutez-en une avec le bouton Ajouter.</div>'
-      : '<div class="vue-vide">Aucune consommation sur les ' + journalPeriode + ' derniers jours.</div>';
+    liste.innerHTML = rechercheGlobale
+      ? '<div class="vue-vide">Aucune consommation ne correspond à la recherche.</div>'
+      : journalPeriode === "tout"
+        ? '<div class="vue-vide">Aucune consommation enregistrée.<br />Ajoutez-en une avec le bouton Ajouter.</div>'
+        : '<div class="vue-vide">Aucune consommation sur les ' + journalPeriode + ' derniers jours.</div>';
     return;
   }
   /* v1.0.28 : regroupement par semaine (lundi à dimanche, ou dimanche à
@@ -1862,6 +1878,29 @@ function brancherEvenements() {
   for (const b of document.querySelectorAll("#choix-theme button")) {
     b.onclick = () => { themeMode = b.dataset.themePref; localStorage.setItem(THEME_KEY, themeMode); appliquerTheme(); };
   }
+  /* v1.1.11 : recherche globale du journal et sélecteur rapide de thème. */
+  const rechercheGlobaleInput = document.getElementById("global-search");
+  rechercheGlobaleInput.addEventListener("input", (e) => {
+    rechercheGlobale = e.target.value;
+    if (vueActive !== "conso") allerVue("conso"); else rendreConso();
+  });
+  rechercheGlobaleInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (vueActive !== "conso") allerVue("conso"); else rendreConso();
+    } else if (e.key === "Escape") {
+      e.target.value = "";
+      rechercheGlobale = "";
+      rendreConso();
+      e.target.blur();
+    }
+  });
+  document.getElementById("btn-theme-rapid").onclick = () => {
+    const clair = document.documentElement.getAttribute("data-theme") === "light";
+    themeMode = clair ? "dark" : "light";
+    localStorage.setItem(THEME_KEY, themeMode);
+    appliquerTheme();
+  };
 
   for (const b of document.querySelectorAll(".nav button")) b.onclick = () => allerVue(b.dataset.vue);
 
