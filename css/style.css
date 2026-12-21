@@ -1030,12 +1030,12 @@ html[data-theme="light"] .entete .icone-lune { display: block; }
 #vue-conso > .kpi-grid { grid-area: stats; }
 #vue-conso .motivation { grid-template-columns: 1fr; }
 
-/* 1.1.14 : largeurs de page normalisées sur Notion, avec des marges
-   identiques en portrait et en paysage, sans débordement sur petit écran. */
+/* 1.1.15 : pleine largeur de toutes les vues alignée sur Notion,
+   sans plafond de lecture ni marge automatique, en portrait et en paysage. */
 main, .wrap, .conteneur {
   width: 100%;
-  max-width: 1500px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   padding: 24px;
 }
 @media (min-width: 1100px) {
@@ -1048,5 +1048,5 @@ main, .wrap, .conteneur {
   main, .wrap, .conteneur { padding: 16px 12px; }
 }
 @media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
-  main, .wrap, .conteneur { max-width: 100%; padding: 10px 12px; }
+  main, .wrap, .conteneur { max-width: none; padding: 10px 12px; }
 }
