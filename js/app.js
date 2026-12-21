@@ -163,7 +163,8 @@
    champ fichier réarmé d'emblée pour permettre une seconde sélection. */
 
 const APP = "Suivi consommation alcool";
-const APPV = "1.1.11";
+/* v1.1.12 : rail latéral aligné sur Notion et Planning Famille en mode paysage sur PC. */
+const APPV = "1.1.12";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
