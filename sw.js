@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.15";
-const NOTES = "Interface : pleine largeur de toutes les vues alignée sur Notion, bloc KPI du Journal conservé.";
+const CACHE = "suivi-alcool-1.1.16";
+const NOTES = "Interface : tuiles alignées sur les couleurs de Notion, pleine largeur et bloc KPI du Journal conservés.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

@@ -1050,3 +1050,26 @@ main, .wrap, .conteneur {
 @media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
   main, .wrap, .conteneur { max-width: none; padding: 10px 12px; }
 }
+
+/* v1.1.16 : tuiles alignées sur les couleurs finales de Notion.
+   Les jetons de surface reprennent le fond, la carte, le panneau et les
+   bordures de Notion dans les deux thèmes ; les teintes sémantiques sont conservées. */
+:root {
+  --bg: #080b12;
+  --card: rgba(255, 255, 255, .045);
+  --card-hover: rgba(255, 255, 255, .075);
+  --panel: #121724;
+  --line: rgba(255, 255, 255, .09);
+  --line-strong: rgba(255, 255, 255, .14);
+}
+html[data-theme="light"], [data-theme="light"] {
+  --bg: #f3f5fb;
+  --card: rgba(255, 255, 255, .82);
+  --card-hover: #ffffff;
+  --panel: #ffffff;
+  --line: #e7eaf2;
+  --line-strong: #d9deea;
+}
+.kpi-grid .kpi-modern {
+  background: var(--panel);
+}
