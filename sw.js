@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.12";
-const NOTES = "Interface : recherche globale dans le journal, thème rapide, rail latéral aligné sur Notion et Planning Famille et cartes modernisées.";
+const CACHE = "suivi-alcool-1.1.13";
+const NOTES = "Interface : bouton d'ajout principal du Journal aligné sur Notion.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

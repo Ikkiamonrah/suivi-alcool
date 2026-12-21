@@ -21,15 +21,15 @@ Application web progressive (PWA) de comptabilisation des consommations d'alcool
 - Menu Conseil : un conseil pour réduire sa consommation d'alcool ou découvrir un bienfait de la réduction, renouvelé chaque jour, avec un bouton pour en afficher un autre immédiatement
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos consommations et votre budget, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème (sombre par défaut au premier lancement), profil et prix moyens, seuils personnalisés, premier jour de la semaine, objectif, notifications, assistant IA, export et import JSON, export CSV et calendrier (.ics), synchronisation GitHub, réinitialisation
-- Interface : barre supérieure avec recherche globale dans le journal et sélecteur rapide de thème, rail latéral aligné sur Notion et Planning Famille à partir de 761 px et cartes modernisées
+- Interface : barre supérieure avec recherche globale dans le journal et sélecteur rapide de thème, bouton d'ajout principal du Journal aligné sur Notion, rail latéral aligné sur Notion et Planning Famille à partir de 761 px et cartes modernisées
 - Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Ajouter, Statistiques, Calendrier, IA)
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.13 : bouton d'ajout principal du Journal aligné sur Notion
 - 1.1.12 : barre latérale alignée sur Notion et Planning Famille en mode paysage sur PC : rail de 76 px à partir de 761 px, boutons de 48 px, icônes de 20 px et libellés masqués
-- 1.1.11 : interface alignée sur la maquette Notion : recherche globale, thème rapide, navigation latérale élargie et cartes modernisées
 
 ## Installation
 
