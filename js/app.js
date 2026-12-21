@@ -164,7 +164,8 @@
 
 const APP = "Suivi consommation alcool";
 /* v1.1.13 : bouton d'ajout principal du Journal aligné sur Notion. */
-const APPV = "1.1.13";
+/* v1.1.14 : bloc KPI responsive aligné sur Notion dans le Journal. */
+const APPV = "1.1.14";
 const DATA_KEY = "suivi-alcool-v1";
 const THEME_KEY = "suivi-alcool-theme";
 const GH_KEY = "suivi-alcool-gh";
@@ -711,7 +712,7 @@ function rendreConso() {
   document.getElementById("mini-jour").textContent = fmt1(jour.unites) + " unité" + (jour.unites >= 2 ? "s" : "");
   document.getElementById("mini-semaine").textContent = fmt1(sem.unites) + " unité" + (sem.unites >= 2 ? "s" : "");
   document.getElementById("mini-cout").textContent = fmt2(sem.cout) + " €";
-  document.getElementById("mot-serie").textContent = String(serieJoursSans());
+  document.getElementById("mini-serie").textContent = String(serieJoursSans());
   const rec = recordJoursSans();
   document.getElementById("mot-record").textContent = "Record : " + rec + (rec > 1 ? " jours" : " jour");
   document.getElementById("mot-7j").textContent = joursSans7() + "/7";
