@@ -875,3 +875,178 @@ html[data-theme="light"] .entete .icone-lune { display: block; }
   }
   #toast { left: calc(50% + 38px); bottom: 24px; }
 }
+
+/* KPI commun aligné sur Notion : quatre cartes, deux colonnes sous 1100 px,
+   deux colonnes en portrait mobile et quatre colonnes compactes en paysage bas. */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow, 0 8px 24px rgba(0, 0, 0, .06));
+  text-align: left;
+}
+.kpi-grid .kpi-modern {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px auto minmax(0, 1fr);
+  grid-template-rows: 26px;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+}
+.kpi-grid .kpi-modern::after {
+  content: "";
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  right: -24px;
+  top: -24px;
+  border-radius: 50%;
+  background: var(--kpi-color, var(--accent));
+  opacity: .08;
+}
+.kpi-grid .kpi-top-modern {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.kpi-grid .kpi-icon-modern {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border-radius: 8px;
+  color: var(--kpi-color, var(--accent));
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--kpi-color, var(--accent)) 13%, transparent);
+}
+.kpi-grid .kpi-icon-modern svg { width: 14px; height: 14px; }
+.kpi-grid .kpi-trend-modern { display: none; }
+.kpi-grid .kpi-modern > b {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  background: none;
+  color: var(--fg);
+  -webkit-text-fill-color: var(--fg);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 780;
+  letter-spacing: -.04em;
+}
+.kpi-grid .kpi-label-modern {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .kpi-grid { gap: 4px; padding: 5px; }
+  .kpi-grid .kpi-modern { padding: 7px 8px; column-gap: 7px; }
+  .kpi-grid .kpi-modern > b { font-size: 18px; }
+  .vue-head-modern .btn-primaire { width: 100%; }
+}
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-grid .kpi-modern {
+    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-rows: 20px 14px;
+    row-gap: 2px;
+    padding: 8px;
+  }
+  .kpi-grid .kpi-icon-modern { grid-row: 1 / span 2; }
+  .kpi-grid .kpi-modern > b { grid-column: 2; grid-row: 1; }
+  .kpi-grid .kpi-label-modern {
+    grid-column: 2;
+    grid-row: 2;
+    white-space: normal;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 8px;
+    padding: 4px;
+  }
+  .kpi-grid .kpi-modern {
+    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-rows: 18px 12px;
+    row-gap: 1px;
+    column-gap: 5px;
+    padding: 5px 6px;
+  }
+  .kpi-grid .kpi-icon-modern {
+    grid-row: 1 / span 2;
+    width: 22px;
+    height: 22px;
+  }
+  .kpi-grid .kpi-modern > b { grid-column: 2; grid-row: 1; font-size: 16px; }
+  .kpi-grid .kpi-label-modern {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 9.5px;
+    white-space: normal;
+  }
+}
+
+/* Le bloc KPI du Journal occupe la zone statistics de la grille large. */
+#vue-conso > .kpi-grid { grid-area: stats; }
+#vue-conso .motivation { grid-template-columns: 1fr; }
+
+/* 1.1.14 : largeurs de page normalisées sur Notion, avec des marges
+   identiques en portrait et en paysage, sans débordement sur petit écran. */
+main, .wrap, .conteneur {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px;
+}
+@media (min-width: 1100px) {
+  main, .wrap, .conteneur { padding: 30px; }
+}
+@media (max-width: 760px) {
+  main, .wrap, .conteneur { padding: 20px 16px; }
+}
+@media (max-width: 480px) {
+  main, .wrap, .conteneur { padding: 16px 12px; }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
+  main, .wrap, .conteneur { max-width: 100%; padding: 10px 12px; }
+}
