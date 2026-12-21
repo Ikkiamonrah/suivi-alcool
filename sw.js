@@ -1,5 +1,5 @@
-const CACHE = "suivi-alcool-1.1.10";
-const NOTES = "Journal : le résumé hebdomadaire affiche le nombre total de verres consommés sur la période, calculé à partir des quantités saisies.";
+const CACHE = "suivi-alcool-1.1.11";
+const NOTES = "Interface : recherche globale dans le journal, thème rapide, navigation latérale élargie et cartes modernisées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
